@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:500;src:url(assets/fonts/poppins-latin-500-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(assets/fonts/poppins-latin-700-normal.woff2)}
+@font-face{font-family:P;font-weight:800;src:url(assets/fonts/poppins-latin-800-normal.woff2)}
+@font-face{font-family:P;font-weight:900;src:url(assets/fonts/poppins-latin-900-normal.woff2)}
+@font-face{font-family:F;font-weight:700;font-style:italic;src:url(assets/fonts/playfair-display-latin-700-italic.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:P;color:#fff;background:#0b1a24}
+.bg{position:absolute;inset:0;background:url(assets/img/cover_frame.jpg) center/cover;transform:scale(1.18);transform-origin:52% 46%;filter:contrast(1.04) saturate(1.06)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,34,.82) 0%,rgba(6,22,34,.35) 26%,rgba(6,22,34,0) 40%,rgba(6,22,34,0) 58%,rgba(6,22,34,.55) 74%,rgba(6,22,34,.92) 100%)}
+.grain{position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+.top{position:absolute;left:0;right:0;top:120px;text-align:center}
+.kick{display:inline-block;padding:10px 30px;border-radius:999px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.4);font-weight:700;font-size:34px;letter-spacing:.12em}
+.t1{font-weight:900;font-size:176px;line-height:.95;letter-spacing:-.035em;margin-top:26px;text-shadow:0 12px 40px rgba(0,0,0,.5)}
+.t2{display:inline-block;margin-top:22px;padding:12px 50px 20px;border-radius:999px;background:#1584c4;font-weight:800;font-size:110px;line-height:1;letter-spacing:-.02em;box-shadow:0 20px 50px rgba(21,132,196,.55);transform:rotate(-3deg)}
+.t2 em{font-family:F;color:#b9f3ff}
+.circ{position:absolute;left:690px;top:1010px;width:330px;height:330px;border-radius:50%;overflow:hidden;border:10px solid #fff;box-shadow:0 25px 60px rgba(0,0,0,.5)}
+.circ img{width:100%;height:100%;object-fit:cover;object-position:62% 62%;transform:scale(1.7);transform-origin:62% 62%}
+.ring{position:absolute;left:665px;top:985px;width:380px;height:380px;border-radius:50%;border:4px solid #5cc8f5}
+.bot{position:absolute;left:60px;right:60px;bottom:110px;display:flex;align-items:center;gap:30px;padding:26px 34px;border-radius:40px;background:rgba(255,255,255,.95);color:#0b3a55;box-shadow:0 25px 60px rgba(0,0,0,.4)}
+.bot img{width:150px;height:150px;flex:none}
+.bot .a{font-weight:900;font-size:60px;line-height:1.05;letter-spacing:-.02em}
+.bot .a b{color:#1584c4}
+.bot .b{font-weight:500;font-size:32px;opacity:.75;margin-top:6px}
+.name{position:absolute;left:60px;bottom:430px;font-weight:800;font-size:46px;text-shadow:0 6px 24px rgba(0,0,0,.6)}
+.name span{font-weight:500;opacity:.9;font-size:36px}
+</style></head><body>
+<div class="bg"></div><div class="shade"></div><div class="grain"></div>
+<div class="top"><div class="kick">TIP DOKTOR GIGI</div><div class="t1">FLOSS GIGI</div><div class="t2">penting <em>ke?</em></div></div>
+<div class="ring"></div><div class="circ"><img src="assets/img/floss1.jpg"></div>
+<div class="name">Dr. Zai <span>· Dentis, 6 tahun pengalaman</span></div>
+<div class="bot"><img src="assets/img/logo.png"><div><div class="a"><b>3 jenis</b> pembersih<br>celah gigi</div><div class="b">Dr. Smile · Taman Equine</div></div></div>
+</body></html>
