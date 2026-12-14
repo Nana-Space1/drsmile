@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 500; src: url(assets/fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url(assets/fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 700; src: url(assets/fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 800; src: url(assets/fonts/poppins-latin-800-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 900; src: url(assets/fonts/poppins-latin-900-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Playfair"; font-weight: 700; font-style: italic; src: url(assets/fonts/playfair-display-latin-700-italic.woff2) format("woff2"); }
+      :root {
+        --ground: #0b1a24;
+        --ink: #ffffff;
+        --brand: #1584c4;
+        --brand-2: #5cc8f5;
+        --red: #e0283c;
+        --mint: #b9f3ff;
+        --font-display: "Poppins", sans-serif;
+        --font-accent: "Playfair", serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+      .layer { position: absolute; }
+
+      /* --- base footage --- */
+      #cam { width: 1080px; height: 1920px; object-fit: cover; transform-origin: 52% 30%; }
+      #grain {
+        pointer-events: none; mix-blend-mode: overlay; opacity: 0.10;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.9'/></svg>");
+      }
+      #lightleak {
+        pointer-events: none; mix-blend-mode: screen; opacity: 0;
+        background: radial-gradient(60% 40% at 85% 10%, rgba(255,190,140,0.55), transparent 70%),
+                    radial-gradient(50% 35% at 10% 90%, rgba(92,200,245,0.35), transparent 70%);
+      }
+      #flash { background: #fff; opacity: 0; pointer-events: none; }
+      .vignette-top { background: linear-gradient(180deg, rgba(6,20,30,0.55) 0%, rgba(6,20,30,0) 28%); }
+      .vignette-bot { background: linear-gradient(0deg, rgba(6,20,30,0.6) 0%, rgba(6,20,30,0) 32%); }
+
+      /* --- hook --- */
+      #hook-title { left: 0; right: 0; top: 250px; text-align: center; }
+      .hook-l1 { display: block; font-weight: 900; font-size: 150px; line-height: 1; letter-spacing: -0.03em; text-shadow: 0 10px 40px rgba(0,0,0,0.45); }
+      .hook-l2 { display: inline-block; margin-top: 26px; padding: 14px 44px 18px; border-radius: 999px; background: var(--brand); font-weight: 800; font-size: 92px; line-height: 1; letter-spacing: -0.02em; box-shadow: 0 18px 50px rgba(21,132,196,0.55); }
+      .hook-l2 em { font-family: var(--font-accent); font-style: italic; font-weight: 700; color: var(--mint); }
+      #hook-circle { left: 660px; top: 1010px; width: 360px; height: 360px; border-radius: 50%; overflow: hidden; border: 10px solid #fff; box-shadow: 0 25px 60px rgba(0,0,0,0.45); }
+      #hook-circle img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; transform: scale(1.6); transform-origin: 62% 62%; }
+      #hook-ring { left: 630px; top: 980px; width: 420px; height: 420px; border-radius: 50%; border: 4px solid var(--brand-2); opacity: 0; }
+
+      /* --- lower third --- */
+      #lt { left: 70px; top: 1540px; display: flex; align-items: center; gap: 26px; padding: 22px 40px 22px 22px; border-radius: 34px;
+            background: rgba(255,255,255,0.16); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 2px solid rgba(255,255,255,0.35); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+      #lt img { width: 120px; height: 120px; }
+      #lt .n { font-weight: 800; font-size: 58px; line-height: 1.05; }
+      #lt .r { font-weight: 500; font-size: 32px; opacity: 0.92; }
+      #lt .r b { color: var(--mint); font-weight: 700; }
+
+      /* --- b-roll full bleed with circle mask --- */
+      #broll1 { overflow: hidden; clip-path: circle(0% at 50% 45%); }
+      #broll1 img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; filter: saturate(1.05) contrast(1.05) brightness(1.08) sepia(0.08); }
+      #broll1 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,25,40,0.35), rgba(5,25,40,0) 35%, rgba(5,25,40,0) 55%, rgba(5,25,40,0.7)); }
+      #broll1 .tag { position: absolute; left: 70px; top: 230px; padding: 14px 34px; border-radius: 999px; background: #fff; color: var(--brand); font-weight: 800; font-size: 50px; letter-spacing: 0.02em; }
+      #pip { opacity: 0; left: 690px; top: 860px; width: 330px; height: 330px; border-radius: 50%; overflow: hidden; border: 8px solid #fff; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+      #pip video { position: absolute; left: -387px; top: -575px; width: 1080px; height: 1920px; transform: scale(0.62); transform-origin: 50% 25%; }
+
+      /* --- teeth diagram card --- */
+      #diagram { left: 90px; top: 170px; width: 900px; height: 660px; border-radius: 48px; overflow: hidden;
+                 background: linear-gradient(160deg, #eaf8ff, #c9ecfb); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+      #diagram .lbl { position: absolute; left: 0; right: 0; top: 40px; text-align: center; color: #0b3a55; font-weight: 800; font-size: 54px; letter-spacing: -0.01em; }
+      #diagram .lbl em { font-family: var(--font-accent); color: var(--brand); }
+      #diagram svg { position: absolute; left: 0; top: 120px; width: 900px; height: 530px; }
+
+      /* --- toothbrush card --- */
+      #brushcard { left: 120px; top: 230px; width: 840px; height: 620px; border-radius: 48px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.4); background: #fff; }
+      #brushcard img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; }
+      #brushcard .x { position: absolute; right: 30px; top: 30px; padding: 12px 28px; border-radius: 999px; background: var(--red); font-weight: 800; font-size: 40px; }
+
+      /* --- types list --- */
+      #types-h { left: 0; right: 0; top: 190px; text-align: center; }
+      #types-h .k { display: inline-block; font-weight: 900; font-size: 96px; letter-spacing: -0.02em; text-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+      #types-h .k em { font-family: var(--font-accent); color: var(--mint); font-weight: 700; }
+      .tcard { left: 80px; width: 920px; height: 270px; border-radius: 40px; display: flex; align-items: center; gap: 38px; padding: 24px;
+               background: rgba(255,255,255,0.93); box-shadow: 0 24px 60px rgba(0,0,0,0.35); color: #0b3a55; }
+      .tcard .ph { position: relative; width: 300px; height: 222px; border-radius: 28px; overflow: hidden; flex: none; background: linear-gradient(160deg, #dff4ff, #b6e3f8); }
+      .tcard .ph img { width: 100%; height: 100%; object-fit: cover; }
+      .tcard .ph svg { position: absolute; inset: 0; }
+      .tcard .num { font-weight: 900; font-size: 34px; color: var(--brand); letter-spacing: 0.08em; }
+      .tcard .nm { font-weight: 800; font-size: 60px; line-height: 1.05; letter-spacing: -0.02em; }
+      .tcard .ds { font-weight: 500; font-size: 30px; opacity: 0.75; margin-top: 6px; }
+      #t1 { top: 400px; } #t2 { top: 700px; } #t3 { top: 1000px; }
+
+      /* --- CTA --- */
+      #cta-logo { left: 360px; top: 190px; width: 360px; height: 360px; }
+      #cta-logo img { width: 100%; height: 100%; filter: drop-shadow(0 25px 50px rgba(0,0,0,0.45)); }
+      #cta-pulse { left: 340px; top: 170px; width: 400px; height: 400px; border-radius: 50%; border: 6px solid #fff; opacity: 0; }
+      #cta-txt { left: 0; right: 0; top: 590px; text-align: center; }
+      #cta-txt .a { display: inline-block; font-weight: 500; font-size: 40px; padding: 10px 30px; border-radius: 999px; background: rgba(255,255,255,0.18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 2px solid rgba(255,255,255,0.35); }
+
+      /* --- end card --- */
+      #endcard { background: radial-gradient(120% 80% at 50% 30%, #2aa3e0 0%, #1584c4 45%, #0a4f7a 100%); clip-path: circle(0% at 50% 24%); }
+      #endcard .lg { position: absolute; left: 290px; top: 380px; width: 500px; height: 500px; }
+      #endcard .sl { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-weight: 900; font-size: 96px; letter-spacing: -0.02em; }
+      #endcard .sl em { font-family: var(--font-accent); font-weight: 700; color: #ffffff; }
+      #endcard .sub { position: absolute; left: 0; right: 0; top: 1100px; text-align: center; font-weight: 500; font-size: 40px; opacity: 0.92; }
+      #endcard .btn { position: absolute; left: 240px; width: 600px; top: 1210px; text-align: center; padding: 26px 0; border-radius: 999px; background: #fff; color: var(--brand); font-weight: 800; font-size: 46px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+      #endcard .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.14) 3px, transparent 3.5px); background-size: 46px 46px; opacity: 0.6; }
+
+      /* --- captions --- */
+      #caps { left: 60px; right: 60px; top: 1300px; height: 260px; }
+      .cpage { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+      .cw { display: inline-block; margin: 0 16px; font-weight: 800; font-size: 74px; line-height: 1.15; letter-spacing: -0.01em; color: #fff;
+            text-shadow: 0 4px 0 rgba(0,0,0,0.35), 0 8px 30px rgba(0,0,0,0.55); -webkit-text-stroke: 1.5px rgba(0,0,0,0.25); transform-origin: 50% 70%; }
+      .cw.hot { color: var(--brand-2); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24.3" data-width="1080" data-height="1920">
+
+      <!-- ===== base footage (cut + colour graded) ===== -->
+      <video id="cam" class="clip" src="assets/main.mp4" data-start="0" data-duration="21.1" data-media-start="0" data-has-audio="true" data-volume="1" data-track-index="0" playsinline></video>
+      <div class="clip vignette-top" data-start="0" data-duration="21.1" data-track-index="1"></div>
+      <div class="clip vignette-bot" data-start="0" data-duration="21.1" data-track-index="1"></div>
+
+      <!-- ===== HOOK 0–1.5s ===== -->
+      <div id="hook-ring" class="layer" data-start="0" data-duration="1.6" data-track-index="3"></div>
+      <div id="hook-circle" class="layer" data-start="0" data-duration="1.6" data-track-index="3"><img src="assets/img/floss1.jpg" alt="" /></div>
+      <div id="hook-title" class="layer" data-start="0" data-duration="1.6" data-track-index="3">
+        <span class="hook-l1" id="h1">FLOSS GIGI</span>
+        <span class="hook-l2" id="h2">penting <em>ke?</em></span>
+      </div>
+
+      <!-- ===== lower third ===== -->
+      <div id="lt" class="layer" data-start="1.6" data-duration="3.6" data-track-index="3">
+        <img src="assets/img/logo.png" alt="" />
+        <div><div class="n">Dr. Zai</div><div class="r">Dentis · <b>6 tahun</b> pengalaman</div></div>
+      </div>
+
+      <!-- ===== B-ROLL: real flossing (circle mask reveal) ===== -->
+      <div id="broll1" class="clip" data-start="5.3" data-duration="2.75" data-track-index="2">
+        <img id="broll1-img" src="assets/img/floss1.jpg" alt="" />
+        <div class="shade"></div>
+        <div class="tag" id="broll1-tag">✓ WAJIB SETIAP HARI</div>
+      </div>
+      <div id="pip" class="layer">
+        <video id="pipv" src="assets/main.mp4" data-start="5.3" data-duration="2.75" data-media-start="5.3" muted playsinline></video>
+      </div>
+
+      <!-- ===== diagram: kawasan celah gigi ===== -->
+      <div id="diagram" class="layer" data-start="8.0" data-duration="2.95" data-track-index="3">
+        <div class="lbl">Kawasan <em>celah gigi</em></div>
+        <svg width="900" height="600" viewBox="0 0 900 600">
+          <defs>
+            <linearGradient id="tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7eef2"/></linearGradient>
+            <radialGradient id="glow"><stop offset="0" stop-color="#5cc8f5" stop-opacity="0.9"/><stop offset="1" stop-color="#5cc8f5" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect x="0" y="390" width="900" height="210" fill="#f4a3ad"/>
+          <path d="M0 395 Q 150 345 300 395 Q 450 345 600 395 Q 750 345 900 395 L900 420 L0 420Z" fill="#ee8f9b"/>
+          <g id="teeth">
+            <path d="M40 420 C 30 250, 60 110, 150 100 C 230 95, 270 160, 262 250 C 258 330, 250 400, 250 420 Z" fill="url(#tooth)" stroke="#cfdbe2" stroke-width="4"/>
+            <path d="M318 420 C 305 250, 330 95, 450 88 C 570 95, 595 250, 582 420 Z" fill="url(#tooth)" stroke="#cfdbe2" stroke-width="4"/>
+            <path d="M650 420 C 642 330, 638 250, 638 250 C 630 160, 670 95, 750 100 C 840 110, 870 250, 860 420 Z" fill="url(#tooth)" stroke="#cfdbe2" stroke-width="4"/>
+          </g>
+          <ellipse id="g1" cx="290" cy="330" rx="70" ry="140" fill="url(#glow)" opacity="0"/>
+          <ellipse id="g2" cx="610" cy="330" rx="70" ry="140" fill="url(#glow)" opacity="0"/>
+          <g id="plaque" fill="#e6c04a">
+            <circle cx="282" cy="360" r="10"/><circle cx="296" cy="300" r="8"/><circle cx="288" cy="250" r="7"/>
+            <circle cx="606" cy="350" r="10"/><circle cx="616" cy="290" r="8"/><circle cx="604" cy="240" r="7"/>
+          </g>
+          <g id="floss">
+            <line x1="290" y1="-40" x2="290" y2="470" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+            <line x1="290" y1="-40" x2="290" y2="470" stroke="#1584c4" stroke-width="3" stroke-dasharray="14 10"/>
+          </g>
+          <g id="arrow1" opacity="0">
+            <path d="M 450 560 Q 380 520 310 455" fill="none" stroke="#0b3a55" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 12"/>
+            <path d="M 300 445 l 26 4 l -10 22 z" fill="#0b3a55"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ===== toothbrush can't reach ===== -->
+      <div id="brushcard" class="layer" data-start="10.9" data-duration="1.45" data-track-index="3">
+        <img src="assets/img/brush2.jpg" alt="" />
+        <div class="x">✕ tak sampai celah</div>
+      </div>
+
+      <!-- ===== types of floss ===== -->
+      <div id="types-h" class="layer" data-start="12.1" data-duration="5.15" data-track-index="3">
+        <div class="k"><em>3</em> jenis pembersih</div>
+      </div>
+      <div id="t1" class="layer tcard" data-start="13.35" data-duration="3.9" data-track-index="3">
+        <div class="ph"><img src="assets/img/floss2.jpg" alt="" style="object-position:50% 70%" /></div>
+        <div><div class="num">01</div><div class="nm">Floss benang</div><div class="ds">Klasik · celah rapat</div></div>
+      </div>
+      <div id="t2" class="layer tcard" data-start="14.8" data-duration="2.45" data-track-index="3">
+        <div class="ph">
+          <svg viewBox="0 0 300 222" width="300" height="222">
+            <rect x="40" y="70" width="70" height="150" rx="30" fill="#ffffff" stroke="#9fc7da" stroke-width="3"/>
+            <rect x="52" y="100" width="46" height="60" rx="18" fill="#5cc8f5"/>
+            <path d="M 75 72 L 88 20 L 150 6" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+            <path d="M 75 72 L 88 20 L 150 6" fill="none" stroke="#9fc7da" stroke-width="2"/>
+            <g id="spray" fill="#1584c4">
+              <circle cx="170" cy="4" r="5"/><circle cx="190" cy="12" r="4"/><circle cx="210" cy="2" r="5"/>
+              <circle cx="232" cy="14" r="4"/><circle cx="252" cy="6" r="5"/><circle cx="272" cy="16" r="3"/>
+              <circle cx="182" cy="22" r="3"/><circle cx="222" cy="26" r="4"/><circle cx="262" cy="30" r="3"/>
+            </g>
+          </svg>
+        </div>
+        <div><div class="num">02</div><div class="nm">Water floss</div><div class="ds">Pancutan air · mudah</div></div>
+      </div>
+      <div id="t3" class="layer tcard" data-start="16.05" data-duration="1.2" data-track-index="3">
+        <div class="ph">
+          <svg viewBox="0 0 300 222" width="300" height="222">
+            <path d="M 210 50 C 200 130, 205 190, 205 222 L 300 222 L 300 40 Z" fill="#ffffff" stroke="#cfdbe2" stroke-width="3"/>
+            <path d="M 150 50 C 160 130, 155 190, 155 222 L 0 222 L 0 40 Z" fill="#ffffff" stroke="#cfdbe2" stroke-width="3"/>
+            <g id="idb">
+              <rect x="-150" y="118" width="190" height="26" rx="13" fill="#1584c4"/>
+              <line x1="40" y1="131" x2="230" y2="131" stroke="#8a9aa3" stroke-width="4"/>
+              <g stroke="#e0283c" stroke-width="3">
+                <line x1="110" y1="110" x2="110" y2="152"/><line x1="122" y1="108" x2="122" y2="154"/><line x1="134" y1="106" x2="134" y2="156"/>
+                <line x1="146" y1="106" x2="146" y2="156"/><line x1="158" y1="106" x2="158" y2="156"/><line x1="170" y1="106" x2="170" y2="156"/>
+                <line x1="182" y1="107" x2="182" y2="155"/><line x1="194" y1="109" x2="194" y2="153"/><line x1="206" y1="112" x2="206" y2="150"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div><div class="num">03</div><div class="nm">Interdental brush</div><div class="ds">Berus kecil · celah besar</div></div>
+      </div>
+
+      <!-- ===== CTA ===== -->
+      <div id="cta-pulse" class="layer" data-start="18.4" data-duration="2.7" data-track-index="3"></div>
+      <div id="cta-logo" class="layer" data-start="18.4" data-duration="2.7" data-track-index="3"><img src="assets/img/logo.png" alt="Dr. Smile Taman Equine" /></div>
+      <div id="cta-txt" class="layer" data-start="17.45" data-duration="3.65" data-track-index="3"><span class="a" id="cta-a">📍 Klinik Pergigian · Taman Equine</span></div>
+
+      <!-- ===== captions ===== -->
+      <div id="caps" class="layer" data-start="1.5" data-duration="19.6" data-track-index="4"></div>
+
+      <!-- ===== end card ===== -->
+      <div id="endcard" class="clip" data-start="20.85" data-duration="3.45" data-track-index="5">
+        <div class="dots"></div>
+        <img class="lg" id="end-logo" src="assets/img/logo.png" alt="" />
+        <div class="sl" id="end-sl">Smile <em>with us</em></div>
+        <div class="sub" id="end-sub">Dr. Smile · Taman Equine</div>
+        <div class="btn" id="end-btn">Tempah temujanji</div>
+      </div>
+
+      <!-- ===== finishing layers ===== -->
+      <div id="lightleak" class="clip" data-start="0" data-duration="24.3" data-track-index="6"></div>
+      <div id="grain" class="clip" data-start="0" data-duration="24.3" data-track-index="6"></div>
+      <div id="flash" class="clip" data-start="0" data-duration="24.3" data-track-index="7"></div>
+
+      <!-- ===== audio: music + SFX ===== -->
+      <audio id="music" src="assets/sfx/music.mp3" data-start="0" data-duration="24.3" data-volume="0.55" data-fade-out="1.6" data-track-index="8"></audio>
+      <audio id="sfx1" src="assets/sfx/impact.wav" data-start="0" data-duration="0.6" data-volume="0.55" data-track-index="9"></audio>
+      <audio id="sfx2" src="assets/sfx/pop.wav" data-start="0.62" data-duration="0.14" data-volume="0.35" data-track-index="10"></audio>
+      <audio id="sfx3" src="assets/sfx/pop.wav" data-start="0.85" data-duration="0.14" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="sfx4" src="assets/sfx/whoosh.wav" data-start="1.25" data-duration="0.55" data-volume="0.35" data-track-index="9"></audio>
+      <audio id="sfx5" src="assets/sfx/pop.wav" data-start="1.65" data-duration="0.14" data-volume="0.3" data-track-index="10"></audio>
+      <audio id="sfx6" src="assets/sfx/whoosh.wav" data-start="5.15" data-duration="0.55" data-volume="0.4" data-track-index="9"></audio>
+      <audio id="sfx7" src="assets/sfx/whoosh.wav" data-start="7.8" data-duration="0.55" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="sfx8" src="assets/sfx/tick.wav" data-start="8.95" data-duration="0.05" data-volume="0.4" data-track-index="10"></audio>
+      <audio id="sfx9" src="assets/sfx/tick.wav" data-start="9.35" data-duration="0.05" data-volume="0.4" data-track-index="10"></audio>
+      <audio id="sfx10" src="assets/sfx/pop.wav" data-start="10.93" data-duration="0.14" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="sfx11" src="assets/sfx/whoosh.wav" data-start="11.95" data-duration="0.55" data-volume="0.35" data-track-index="9"></audio>
+      <audio id="sfx12" src="assets/sfx/pop.wav" data-start="13.4" data-duration="0.14" data-volume="0.35" data-track-index="10"></audio>
+      <audio id="sfx13" src="assets/sfx/water.wav" data-start="14.85" data-duration="1.0" data-volume="0.22" data-fade-in="0.1" data-fade-out="0.3" data-track-index="11"></audio>
+      <audio id="sfx14" src="assets/sfx/pop.wav" data-start="16.1" data-duration="0.14" data-volume="0.35" data-track-index="10"></audio>
+      <audio id="sfx15" src="assets/sfx/whoosh.wav" data-start="17.1" data-duration="0.55" data-volume="0.35" data-track-index="9"></audio>
+      <audio id="sfx16" src="assets/sfx/riser.wav" data-start="17.6" data-duration="0.9" data-volume="0.25" data-track-index="11"></audio>
+      <audio id="sfx17" src="assets/sfx/ding.wav" data-start="18.5" data-duration="1.4" data-volume="0.3" data-track-index="10"></audio>
+      <audio id="sfx18" src="assets/sfx/whoosh.wav" data-start="20.75" data-duration="0.55" data-volume="0.4" data-track-index="9"></audio>
+      <audio id="sfx19" src="assets/sfx/ding.wav" data-start="21.2" data-duration="1.4" data-volume="0.35" data-track-index="11"></audio>
+    </div>
+
+    <script>
+      /* Transcript (cut timeline), corrected: dentis, benang, interdental, Dr. Smile Taman Equine */
+      const WORDS = [{"text": "Floss", "start": 0.0, "end": 0.67}, {"text": "gigi", "start": 0.67, "end": 0.87}, {"text": "pentingkah?", "start": 0.87, "end": 1.37}, {"text": "Saya", "start": 1.51, "end": 1.81}, {"text": "Dr.", "start": 1.81, "end": 2.05}, {"text": "Zai,", "start": 2.29, "end": 2.57}, {"text": "ada", "start": 2.93, "end": 3.09}, {"text": "pengalaman", "start": 3.09, "end": 3.51}, {"text": "sebagai", "start": 3.51, "end": 3.71}, {"text": "dentis", "start": 3.71, "end": 4.35}, {"text": "6", "start": 4.35, "end": 4.71}, {"text": "tahun.", "start": 4.71, "end": 5.07}, {"text": "Floss", "start": 5.37, "end": 5.55}, {"text": "gigi", "start": 5.55, "end": 5.79}, {"text": "memang", "start": 5.79, "end": 5.93}, {"text": "penting", "start": 5.93, "end": 6.45}, {"text": "sebab", "start": 6.45, "end": 7.05}, {"text": "dia", "start": 7.05, "end": 7.21}, {"text": "membantu", "start": 7.21, "end": 7.67}, {"text": "untuk", "start": 7.67, "end": 7.89}, {"text": "kita", "start": 7.89, "end": 8.13}, {"text": "bersihkan", "start": 8.13, "end": 8.69}, {"text": "kawasan-kawasan", "start": 8.69, "end": 9.39}, {"text": "gigi", "start": 9.39, "end": 9.83}, {"text": "yang", "start": 9.83, "end": 9.97}, {"text": "tak", "start": 9.97, "end": 10.13}, {"text": "dapat", "start": 10.13, "end": 10.51}, {"text": "dicapai", "start": 10.51, "end": 11.11}, {"text": "oleh", "start": 11.11, "end": 11.27}, {"text": "berus", "start": 11.27, "end": 11.73}, {"text": "gigi.", "start": 11.73, "end": 12.09}, {"text": "Kita", "start": 12.09, "end": 12.29}, {"text": "ada", "start": 12.29, "end": 12.45}, {"text": "beberapa", "start": 12.45, "end": 12.81}, {"text": "jenis,", "start": 12.81, "end": 13.15}, {"text": "kita", "start": 13.33, "end": 13.33}, {"text": "ada", "start": 13.33, "end": 13.49}, {"text": "floss", "start": 13.49, "end": 13.73}, {"text": "jenis", "start": 13.73, "end": 13.97}, {"text": "benang,", "start": 13.97, "end": 14.29}, {"text": "kita", "start": 14.57, "end": 14.71}, {"text": "ada", "start": 14.71, "end": 14.95}, {"text": "water", "start": 14.95, "end": 15.21}, {"text": "floss,", "start": 15.21, "end": 15.53}, {"text": "kita", "start": 15.69, "end": 15.81}, {"text": "ada", "start": 15.81, "end": 15.97}, {"text": "juga", "start": 15.97, "end": 16.19}, {"text": "interdental", "start": 16.19, "end": 16.61}, {"text": "brush.", "start": 16.61, "end": 17.09}, {"text": "Nak", "start": 17.32, "end": 17.47}, {"text": "dapatkan", "start": 17.47, "end": 17.79}, {"text": "rawatan,", "start": 17.79, "end": 18.09}, {"text": "datang", "start": 18.45, "end": 18.83}, {"text": "ke", "start": 18.83, "end": 19.03}, {"text": "Dr.", "start": 19.03, "end": 19.6}, {"text": "Smile", "start": 19.87, "end": 20.23}, {"text": "Taman", "start": 20.23, "end": 20.51}, {"text": "Equine.", "start": 20.51, "end": 20.85}];
+      const HOT = new Set(["floss", "penting", "dentis", "6", "tahun.", "kawasan-kawasan", "berus", "benang,", "water", "floss,", "interdental", "brush.", "rawatan,", "Smile", "Equine.", "dicapai"]);
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* ---------- base camera: punch-ins hide the jump cuts ---------- */
+      tl.fromTo("#cam", { scale: 1.32 }, { scale: 1.16, duration: 1.4, ease: "power3.out" }, 0);
+      tl.set("#cam", { scale: 1.0 }, 1.51);
+      tl.to("#cam", { scale: 1.05, duration: 3.8, ease: "none" }, 1.51);
+      tl.set("#cam", { scale: 1.14 }, 5.37);
+      tl.to("#cam", { scale: 1.18, duration: 6.7, ease: "none" }, 5.37);
+      // types section: speaker becomes a soft background
+      tl.set("#cam", { scale: 1.0 }, 12.09);
+      tl.to("#cam", { filter: "blur(14px) brightness(0.72) saturate(1.1)", scale: 1.06, duration: 0.45, ease: "power2.out" }, 12.09);
+      tl.to("#cam", { filter: "blur(0px) brightness(1) saturate(1)", duration: 0.4, ease: "power2.inOut" }, 17.12);
+      tl.set("#cam", { scale: 1.1 }, 17.32);
+      tl.to("#cam", { scale: 1.17, duration: 3.6, ease: "none" }, 17.32);
+
+      /* ---------- flashes / light leaks at transitions ---------- */
+      const flash = (t, a = 0.85, d = 0.35) => tl.fromTo("#flash", { opacity: a }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, t);
+      flash(0, 1, 0.45);
+      flash(1.51, 0.35, 0.25);
+      flash(12.09, 0.4, 0.3);
+      flash(17.32, 0.3, 0.25);
+      [[0, 1.6], [5.3, 1.2], [12.0, 1.2], [18.4, 1.6], [20.85, 1.8]].forEach(([t, d]) => {
+        tl.fromTo("#lightleak", { opacity: 0 }, { opacity: 0.9, duration: d * 0.35, ease: "sine.out", immediateRender: false }, t);
+        tl.to("#lightleak", { opacity: 0, duration: d * 0.65, ease: "sine.in" }, t + d * 0.35);
+      });
+
+      /* ---------- HOOK ---------- */
+      tl.from("#h1", { y: -60, scale: 1.35, opacity: 0, filter: "blur(16px)", duration: 0.45, ease: "back.out(2)" }, 0.02);
+      tl.from("#h2", { scale: 0, rotation: -8, opacity: 0, duration: 0.4, ease: "back.out(2.6)" }, 0.62);
+            tl.from("#hook-circle", { scale: 0, rotation: 25, duration: 0.5, ease: "back.out(2)" }, 0.25);
+      tl.fromTo("#hook-circle img", { scale: 1.6 }, { scale: 1.9, duration: 1.4, ease: "none" }, 0.25);
+      tl.fromTo("#hook-ring", { scale: 0.85, opacity: 1 }, { scale: 1.25, opacity: 0, duration: 0.8, ease: "power2.out", immediateRender: false }, 0.35);
+      tl.to(["#hook-title", "#hook-circle"], { y: -140, opacity: 0, filter: "blur(14px)", duration: 0.28, ease: "power3.in", stagger: 0.04 }, 1.28);
+
+      /* ---------- lower third ---------- */
+      tl.from("#lt", { x: -700, opacity: 0, duration: 0.55, ease: "expo.out" }, 1.62);
+      tl.from("#lt img", { rotation: -180, scale: 0.4, duration: 0.6, ease: "back.out(1.8)" }, 1.68);
+      tl.from("#lt .r b", { color: "#ffffff", duration: 0.3 }, 4.35);
+      tl.to("#lt", { x: -700, opacity: 0, duration: 0.4, ease: "expo.in" }, 4.75);
+
+      /* ---------- B-ROLL 1: circle-mask reveal, Ken Burns, wipe out ---------- */
+      tl.fromTo("#broll1", { clipPath: "circle(0% at 50% 45%)" }, { clipPath: "circle(120% at 50% 45%)", duration: 0.55, ease: "power3.inOut" }, 5.3);
+      tl.fromTo("#broll1-img", { scale: 1.25, x: 30 }, { scale: 1.42, x: -30, duration: 2.75, ease: "none" }, 5.3);
+      tl.from("#broll1-tag", { x: -500, opacity: 0, duration: 0.5, ease: "expo.out" }, 5.85);
+      tl.fromTo("#pip", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)", immediateRender: false }, 5.65);
+      tl.to("#pip", { scale: 0, opacity: 0, duration: 0.25, ease: "power2.in" }, 7.75);
+      tl.to("#broll1", { clipPath: "inset(0% 0% 0% 100%)", duration: 0.4, ease: "power3.in" }, 7.65);
+
+      /* ---------- diagram: floss slides between teeth, plaque disappears ---------- */
+      tl.from("#diagram", { y: -80, scale: 0.85, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 8.0);
+      tl.to("#g1", { opacity: 1, duration: 0.35, ease: "sine.out" }, 8.75);
+      tl.to("#g2", { opacity: 1, duration: 0.35, ease: "sine.out" }, 9.1);
+      tl.fromTo("#arrow1", { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, 9.4);
+      tl.fromTo("#floss", { y: -120 }, { y: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, 9.6);
+      tl.to("#floss", { y: -60, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 10.05);
+      tl.to("#plaque circle:nth-child(-n+3)", { scale: 0, opacity: 0, transformOrigin: "50% 50%", duration: 0.25, stagger: 0.08 }, 10.1);
+      tl.to("#floss", { x: 320, duration: 0.3, ease: "power2.inOut" }, 10.6);
+      tl.to("#plaque circle:nth-child(n+4)", { scale: 0, opacity: 0, transformOrigin: "50% 50%", duration: 0.2, stagger: 0.06 }, 10.75);
+      tl.to("#diagram", { y: -60, opacity: 0, scale: 0.9, duration: 0.25, ease: "power2.in" }, 10.7);
+
+      /* ---------- toothbrush card ---------- */
+      tl.from("#brushcard", { x: 900, rotation: 8, duration: 0.45, ease: "expo.out" }, 10.9);
+      tl.from("#brushcard img", { scale: 1.3, duration: 1.4, ease: "power2.out" }, 10.9);
+      tl.from("#brushcard .x", { scale: 0, duration: 0.3, ease: "back.out(3)" }, 11.15);
+      tl.to("#brushcard", { x: -900, rotation: -6, duration: 0.3, ease: "power3.in" }, 12.05);
+
+      /* ---------- types list ---------- */
+      tl.from("#types-h .k", { y: 60, opacity: 0, filter: "blur(12px)", duration: 0.5, ease: "expo.out" }, 12.15);
+      [["#t1", 13.35], ["#t2", 14.8], ["#t3", 16.05]].forEach(([id, t]) => {
+        tl.from(id, { x: 1100, duration: 0.5, ease: "expo.out" }, t);
+        tl.from(id + " .ph", { clipPath: "inset(0% 100% 0% 0% round 28px)", duration: 0.5, ease: "power3.out" }, t + 0.12);
+      });
+      tl.fromTo("#t1 .ph img", { scale: 1.1 }, { scale: 1.3, duration: 3.9, ease: "none" }, 13.35);
+      tl.fromTo("#spray circle", { opacity: 0, x: -30 }, { opacity: 1, x: 10, duration: 0.35, stagger: { each: 0.04, repeat: 3, yoyo: true }, ease: "sine.out", immediateRender: false }, 15.0);
+      tl.fromTo("#idb", { x: -60 }, { x: 20, duration: 0.3, yoyo: true, repeat: 2, ease: "sine.inOut", immediateRender: false }, 16.3);
+      tl.to(["#t1", "#t2", "#t3"], { x: -1100, duration: 0.35, ease: "power3.in", stagger: 0.05 }, 17.0);
+      tl.to("#types-h", { y: -100, opacity: 0, duration: 0.3, ease: "power2.in" }, 17.0);
+
+      /* ---------- CTA ---------- */
+      tl.from("#cta-a", { y: 40, opacity: 0, duration: 0.45, ease: "expo.out" }, 17.5);
+      tl.from("#cta-logo", { scale: 0, rotation: -200, duration: 0.7, ease: "back.out(1.7)" }, 18.4);
+      tl.to("#cta-logo", { y: -14, duration: 0.9, yoyo: true, repeat: 1, ease: "sine.inOut" }, 19.1);
+      tl.fromTo("#cta-pulse", { scale: 0.9, opacity: 0.9 }, { scale: 1.35, opacity: 0, duration: 0.9, ease: "power2.out", immediateRender: false }, 18.95);
+      tl.fromTo("#cta-pulse", { scale: 0.9, opacity: 0.9 }, { scale: 1.35, opacity: 0, duration: 0.9, ease: "power2.out", immediateRender: false }, 19.9);
+
+      /* ---------- end card: circular mask expands from logo ---------- */
+      tl.fromTo("#endcard", { clipPath: "circle(0% at 50% 24%)" }, { clipPath: "circle(150% at 50% 24%)", duration: 0.75, ease: "power3.inOut" }, 20.85);
+      tl.from("#end-logo", { scale: 0.6, rotation: -30, opacity: 0, duration: 0.7, ease: "back.out(1.8)" }, 21.1);
+      tl.from("#end-sl", { y: 50, opacity: 0, filter: "blur(10px)", duration: 0.5, ease: "expo.out" }, 21.4);
+      tl.from("#end-sub", { y: 30, opacity: 0, duration: 0.45, ease: "expo.out" }, 21.6);
+      tl.from("#end-btn", { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 21.8);
+      tl.to("#end-btn", { scale: 1.05, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, 22.5);
+      tl.fromTo("#endcard .dots", { backgroundPosition: "0px 0px" }, { backgroundPosition: "46px 92px", duration: 3.45, ease: "none" }, 20.85);
+
+      /* ---------- captions: word-by-word, auto-paged ---------- */
+      const caps = document.getElementById("caps");
+      const CAP_FROM = 1.51; // hook text acts as the caption for the first line
+      const words = WORDS.filter(w => w.start >= CAP_FROM - 0.01);
+      const pages = []; let cur = [];
+      words.forEach((w, i) => {
+        cur.push(w);
+        const next = words[i + 1];
+        const len = cur.map(x => x.text).join(" ").length;
+        const brk = /[,.?]$/.test(w.text) || len > 16 || cur.length >= 3 || !next || (next.start - w.end) > 0.3;
+        if (brk) { pages.push(cur); cur = []; }
+      });
+      // keep captions clear of full-screen title moments
+      const HIDE = [[20.85, 99]];
+      pages.forEach((pg, pi) => {
+        const el = document.createElement("div"); el.className = "cpage";
+        pg.forEach(w => { const s = document.createElement("span"); s.className = "cw"; s.textContent = w.text === "Dr." ? "Dr." : w.text.replace(/[,.]$/, ""); el.appendChild(s); });
+        caps.appendChild(el);
+        const t0 = pg[0].start, t1 = pi + 1 < pages.length ? pages[pi + 1][0].start : pg[pg.length - 1].end + 0.2;
+        const hidden = HIDE.some(([a, b]) => t0 >= a && t0 < b);
+        if (hidden) return;
+        tl.fromTo(el, { opacity: 0, y: 24, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.14, ease: "back.out(2)", immediateRender: false }, t0);
+        tl.set(el, { opacity: 0 }, Math.min(t1, ...HIDE.map(h => h[0]).filter(h => h > t0)));
+        [...el.children].forEach((s, k) => {
+          const w = pg[k];
+          tl.fromTo(s, { scale: 1, color: "#ffffff" }, { scale: 1.1, color: HOT.has(w.text) ? "#7bd3f7" : "#fff6c9", duration: 0.08, immediateRender: false }, w.start);
+          tl.to(s, { scale: 1, color: HOT.has(w.text) ? "#7bd3f7" : "#ffffff", duration: 0.12 }, Math.max(w.start + 0.09, w.end));
+        });
+      });
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
