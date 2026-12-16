@@ -46,3 +46,23 @@ Rebuild:
 NODE_PATH=$(npm root -g) node render_assets.js assets_b.html build/assets_b
 python3 edit_b.py path/to/IMG_1209.MOV output/cabut-atau-rawatan-akar_STYLE-B.mp4
 ```
+
+---
+
+# Style C: fun & playful
+
+**Video:** `output/cabut-atau-rawatan-akar_STYLE-C-FUN.mp4` (1080×1920, ~26s)
+
+- Bright, warm, saturated grade; springy "boing" zoom on every cut and key word
+- Tooth mascot with expressions (worried 😟, happy 😁, sad 😢, shocked 😱) that pops up from the bottom with a slide-whistle
+- Pastel sticker bubbles with emoji (Fredoka font) that bounce in with squash-and-stretch and wiggle while on screen
+- Karaoke captions: each word pops in as it is spoken, and the active word turns pink and jumps
+- "Bila perlu cabut?": pink tint + colourful sticky notes 1 & 2
+- Confetti at "Dr. Smile" and on the pastel end card (Smile with us! 💜 · 📅 Tempah temujanji)
+- Cartoon SFX: boing, bloop, pop, sparkle, slide whistle (`sfx.py`)
+
+Rebuild:
+```
+NODE_PATH=$(npm root -g) node render_assets.js assets_c.html build/assets_c
+python3 edit_c.py path/to/IMG_1209.MOV output/cabut-atau-rawatan-akar_STYLE-C-FUN.mp4
+```

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Style C: fun & playful — pastel candy colours, tooth mascot, bubbly type, emoji -->
+<style>
+@font-face{font-family:F;src:url(fonts/Fredoka.ttf);font-weight:300 700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;width:1080px;font-family:F,sans-serif;font-weight:700;color:#3b1d5e}
+.a{display:inline-block;padding:70px}
+:root{--pink:#FF5FA8;--mint:#3DDBB4;--purple:#6B3FD1;--ink:#3b1d5e;--yellow:#FFD23F;--sky:#56C3FF}
+.e{font-family:'Noto Color Emoji';font-weight:400}
+.bub{display:inline-block;border-radius:999px;padding:16px 46px 22px;line-height:1.05;border:7px solid var(--ink);box-shadow:0 10px 0 var(--ink)}
+
+#q1 .bub{background:var(--pink);color:#fff;font-size:120px;transform:rotate(-7deg)}
+#q2 .bub{background:var(--mint);color:var(--ink);font-size:96px;transform:rotate(4deg);white-space:nowrap}
+#atau .c{width:150px;height:150px;border-radius:50%;background:var(--yellow);border:7px solid var(--ink);display:grid;place-items:center;font-size:52px;transform:rotate(-10deg);box-shadow:0 8px 0 var(--ink)}
+
+/* speech bubble */
+#hai .sb{position:relative;background:#fff;border:7px solid var(--ink);border-radius:60px;padding:24px 50px 30px;font-size:80px;box-shadow:0 10px 0 var(--ink);white-space:nowrap}
+#hai .sb:after{content:"";position:absolute;left:46%;bottom:-46px;width:60px;height:60px;background:#fff;border-right:7px solid var(--ink);border-bottom:7px solid var(--ink);transform:rotate(45deg) skew(12deg,12deg)}
+#hai .sb b{color:var(--pink)}
+#exp .bub{background:var(--yellow);font-size:56px;transform:rotate(-3deg);white-space:nowrap}
+
+#best .bub{background:var(--purple);color:#fff;font-size:84px;transform:rotate(-4deg);white-space:nowrap}
+#best .bub small{display:block;font-size:44px;color:#ffe680;font-weight:600;text-align:center}
+#palsu .bub{background:#fff;font-size:96px;transform:rotate(-5deg);white-space:nowrap}
+#rasa .bub{background:var(--sky);color:#fff;font-size:76px;transform:rotate(5deg);white-space:nowrap;text-shadow:0 4px 0 rgba(59,29,94,.35)}
+
+#bila .bub{background:var(--pink);color:#fff;font-size:100px;transform:rotate(-3deg);white-space:nowrap}
+.note{width:900px;padding:30px 40px 34px 34px;display:flex;align-items:center;gap:26px;border:7px solid var(--ink);border-radius:28px;box-shadow:0 12px 0 var(--ink)}
+.note .n{flex:none;width:110px;height:110px;border-radius:50%;background:#fff;border:7px solid var(--ink);display:grid;place-items:center;font-size:66px}
+.note .t{font-size:60px;line-height:1.05}
+.note .t .e{font-size:58px}
+#note1 .note{background:#FFF07A;transform:rotate(-3deg)}
+#note2 .note{background:#FFB3D9;transform:rotate(3deg)}
+
+#jom .bub{background:var(--yellow);font-size:90px;transform:rotate(-5deg);white-space:nowrap}
+#loc .bub{background:#fff;font-size:44px;border-width:6px;box-shadow:0 7px 0 var(--ink);white-space:nowrap}
+
+#endbg{padding:0}
+#endbg .bg{width:1080px;height:1920px;position:relative;overflow:hidden;background:linear-gradient(165deg,#FFD6EC 0%,#E3D4FF 45%,#C8F5EA 100%)}
+#endbg .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(107,63,209,.12) 6px,transparent 7px);background-size:70px 70px}
+#endbg .blob{position:absolute;border-radius:50%;opacity:.55}
+#end1 .t{font-size:120px;color:var(--purple);text-align:center;line-height:1;text-shadow:0 8px 0 rgba(255,95,168,.45);white-space:nowrap}
+#btn .bub{background:var(--pink);color:#fff;font-size:70px;white-space:nowrap;padding:22px 60px 28px}
+#end2 .t{font-size:44px;font-weight:600;color:var(--ink);white-space:nowrap}
+
+.m{width:300px;height:330px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <path id="tb" d="M40,40 C60,8 88,22 100,28 C112,22 140,8 160,40 C186,78 176,128 166,152 C158,176 156,214 146,252 C140,272 122,272 119,252 L110,200 C107,186 93,186 90,200 L81,252 C78,272 60,272 54,252 C44,214 42,176 34,152 C24,128 14,78 40,40 Z"/>
+ <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9ecff"/></linearGradient>
+</defs></svg>
+
+<div id="q1" class="a"><div class="bub">CABUT? <span class="e">🦷</span></div></div>
+<div id="atau" class="a"><div class="c">atau</div></div>
+<div id="q2" class="a"><div class="bub">RAWATAN AKAR? <span class="e">🤔</span></div></div>
+
+<div id="hai" class="a"><div class="sb">Hai! Saya <b>Dr. Zai</b> <span class="e">👋</span></div></div>
+<div id="exp" class="a"><div class="bub"><span class="e">⭐</span> 6 tahun pengalaman</div></div>
+
+<div id="best" class="a"><div class="bub"><span class="e">💯</span> Rawatan akar! <span class="e">✨</span><small>pilihan utama</small></div></div>
+<div id="palsu" class="a"><div class="bub">Gigi palsu? <span class="e">🙅</span></div></div>
+<div id="rasa" class="a"><div class="bub">rasa tak sama <span class="e">😕</span></div></div>
+
+<div id="bila" class="a"><div class="bub">Bila perlu cabut? <span class="e">🤔</span></div></div>
+<div id="note1" class="a"><div class="note"><div class="n">1</div><div class="t">Gigi tak dapat diselamatkan <span class="e">😢</span></div></div></div>
+<div id="note2" class="a"><div class="note"><div class="n">2</div><div class="t" style="white-space:nowrap">Lubang terlalu dalam <span class="e">😱</span></div></div></div>
+
+<div id="jom" class="a"><div class="bub">Jom datang! <span class="e">😁</span></div></div>
+<div id="loc" class="a"><div class="bub"><span class="e">📍</span> Klinik Pergigian · Taman Equine</div></div>
+
+<div id="endbg" class="a"><div class="bg"><div class="dots"></div>
+ <div class="blob" style="width:420px;height:420px;left:-120px;top:160px;background:#FFB3D9"></div>
+ <div class="blob" style="width:360px;height:360px;right:-100px;top:1250px;background:#A8F0DC"></div>
+ <div class="blob" style="width:260px;height:260px;right:80px;top:120px;background:#FFF07A"></div>
+ <div class="blob" style="width:300px;height:300px;left:60px;bottom:80px;background:#CDB8FF"></div>
+</div></div>
+<div id="end1" class="a"><div class="t">Smile with us! <span class="e">💜</span></div></div>
+<div id="btn" class="a"><div class="bub"><span class="e">📅</span> Tempah temujanji</div></div>
+<div id="end2" class="a"><div class="t">Klinik Pergigian Dr. Smile · Taman Equine</div></div>
+
+<!-- mascot: tooth with expressions -->
+<div id="m_worried" class="a"><svg class="m" viewBox="0 0 200 280">
+ <use href="#tb" fill="url(#tg)" stroke="#3b1d5e" stroke-width="8"/>
+ <ellipse cx="56" cy="122" rx="15" ry="9" fill="#FF9CC9"/><ellipse cx="144" cy="122" rx="15" ry="9" fill="#FF9CC9"/>
+ <path d="M58,84 L84,72 M142,84 L116,72" stroke="#3b1d5e" stroke-width="7" stroke-linecap="round"/>
+ <ellipse cx="76" cy="100" rx="11" ry="15" fill="#3b1d5e"/><ellipse cx="124" cy="100" rx="11" ry="15" fill="#3b1d5e"/>
+ <circle cx="80" cy="94" r="4.5" fill="#fff"/><circle cx="128" cy="94" r="4.5" fill="#fff"/>
+ <path d="M78,140 C86,132 94,146 100,138 C106,130 114,146 122,138" fill="none" stroke="#3b1d5e" stroke-width="7" stroke-linecap="round"/>
+ <path d="M168,52 C176,66 180,74 172,80 C164,84 158,74 168,52 Z" fill="#56C3FF" stroke="#3b1d5e" stroke-width="4"/>
+</svg></div>
+
+<div id="m_happy" class="a"><svg class="m" viewBox="0 0 200 280">
+ <use href="#tb" fill="url(#tg)" stroke="#3b1d5e" stroke-width="8"/>
+ <ellipse cx="54" cy="120" rx="17" ry="10" fill="#FF9CC9"/><ellipse cx="146" cy="120" rx="17" ry="10" fill="#FF9CC9"/>
+ <path d="M62,102 C68,86 86,86 92,102 M108,102 C114,86 132,86 138,102" fill="none" stroke="#3b1d5e" stroke-width="8" stroke-linecap="round"/>
+ <path d="M70,124 C80,160 120,160 130,124 Z" fill="#3b1d5e"/><path d="M84,142 C92,154 108,154 116,142 C108,136 92,136 84,142 Z" fill="#FF5FA8"/>
+ <path d="M178,30 l5,12 l12,5 l-12,5 l-5,12 l-5,-12 l-12,-5 l12,-5 Z" fill="#FFD23F" stroke="#3b1d5e" stroke-width="3"/>
+ <path d="M16,60 l4,9 l9,4 l-9,4 l-4,9 l-4,-9 l-9,-4 l9,-4 Z" fill="#FFD23F" stroke="#3b1d5e" stroke-width="3"/>
+</svg></div>
+
+<div id="m_sad" class="a"><svg class="m" viewBox="0 0 200 280">
+ <use href="#tb" fill="url(#tg)" stroke="#3b1d5e" stroke-width="8"/>
+ <ellipse cx="56" cy="124" rx="15" ry="9" fill="#FF9CC9"/><ellipse cx="144" cy="124" rx="15" ry="9" fill="#FF9CC9"/>
+ <path d="M60,84 L86,76 M140,84 L114,76" stroke="#3b1d5e" stroke-width="7" stroke-linecap="round"/>
+ <ellipse cx="76" cy="102" rx="11" ry="13" fill="#3b1d5e"/><ellipse cx="124" cy="102" rx="11" ry="13" fill="#3b1d5e"/>
+ <circle cx="80" cy="97" r="4.5" fill="#fff"/><circle cx="128" cy="97" r="4.5" fill="#fff"/>
+ <path d="M80,150 C90,134 110,134 120,150" fill="none" stroke="#3b1d5e" stroke-width="8" stroke-linecap="round"/>
+ <path d="M66,116 C60,132 58,142 66,146 C74,148 76,138 66,116 Z" fill="#56C3FF" stroke="#3b1d5e" stroke-width="3"/>
+ <path d="M60,8 L72,40 L56,60 L74,92" fill="none" stroke="#FF5FA8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+</svg></div>
+
+<div id="m_shocked" class="a"><svg class="m" viewBox="0 0 200 280">
+ <use href="#tb" fill="url(#tg)" stroke="#3b1d5e" stroke-width="8"/>
+ <ellipse cx="54" cy="128" rx="15" ry="9" fill="#FF9CC9"/><ellipse cx="146" cy="128" rx="15" ry="9" fill="#FF9CC9"/>
+ <circle cx="76" cy="98" r="19" fill="#fff" stroke="#3b1d5e" stroke-width="6"/><circle cx="124" cy="98" r="19" fill="#fff" stroke="#3b1d5e" stroke-width="6"/>
+ <circle cx="76" cy="100" r="8" fill="#3b1d5e"/><circle cx="124" cy="100" r="8" fill="#3b1d5e"/>
+ <ellipse cx="100" cy="150" rx="15" ry="19" fill="#3b1d5e"/>
+ <path d="M100,30 C92,40 92,56 100,62 M118,26 L124,8 M82,26 L76,8" stroke="#FF5FA8" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg></div>
+</body>
+</html>

@@ -109,3 +109,46 @@ def shutter(gain=0.45):
         m = n - start
         s[start:] += rng.standard_normal(m) * _env(m, 0.0003, 0.008)
     return s / np.max(np.abs(s)) * gain
+
+
+# ---- Style C (fun) ----
+def boing(gain=0.45):
+    """Cartoon spring 'boing': pitch wobble with decay."""
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    f = 220 + 160 * np.exp(-t / 0.12) * (1 + 0.5 * np.sin(2 * np.pi * 18 * t))
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.003, 0.16)
+    s += 0.3 * np.sin(2 * 2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.003, 0.08)
+    return s / np.max(np.abs(s)) * gain
+
+
+def bloop(gain=0.45):
+    """Bubbly upward 'bloop'."""
+    n = int(0.14 * SR)
+    t = np.arange(n) / SR
+    f = 300 + 1500 * (t / t[-1]) ** 2
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]) ** 0.6
+    return s * gain
+
+
+def sparkle(gain=0.3):
+    """Twinkly ascending bell arpeggio."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    s = np.zeros(n)
+    for k, f0 in enumerate((1568, 2093, 2637, 3136, 4186)):
+        st = k * 0.055
+        tt = np.clip(t - st, 0, None)
+        s += np.where(t >= st, np.exp(-tt / 0.18), 0) * np.sin(2 * np.pi * f0 * tt)
+    return s / np.max(np.abs(s)) * gain
+
+
+def slide_whistle(gain=0.35, up=True, dur=0.38):
+    """Slide-whistle sweep for the mascot popping up."""
+    n = int(dur * SR)
+    p = np.linspace(0, 1, n)
+    f = 500 + 1100 * (p if up else 1 - p) ** 1.3
+    vib = 1 + 0.02 * np.sin(2 * np.pi * 9 * p * dur)
+    s = np.sin(2 * np.pi * np.cumsum(f * vib) / SR) * np.sin(np.pi * p) ** 0.5
+    s += 0.15 * rng.standard_normal(n) * np.sin(np.pi * p) * 0.2
+    return s / np.max(np.abs(s)) * gain

@@ -46,11 +46,14 @@ def load(n):
 
 
 # ---------------------------------------------------------------- base video
-def build_base(raw, out):
-    grade = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
-             "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,scale=1440:2560,"
-             "eq=contrast=1.18:saturation=0.82:brightness=-0.04,"
-             "colorbalance=rs=-0.05:gs=0.0:bs=0.06:rm=-0.02:bm=0.03:rh=0.05:bh=-0.03")
+TONEMAP = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
+           "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,scale=1440:2560,")
+GRADE_B = ("eq=contrast=1.18:saturation=0.82:brightness=-0.04,"
+           "colorbalance=rs=-0.05:gs=0.0:bs=0.06:rm=-0.02:bm=0.03:rh=0.05:bh=-0.03")
+
+
+def build_base(raw, out, look=GRADE_B, vignette="vignette=PI/4,"):
+    grade = TONEMAP + look
     K = E.K
     parts = [f"[0:v]{grade},split={len(SEGS)}" + "".join(f"[s{i}]" for i in range(len(SEGS)))]
     labels = []
@@ -63,7 +66,7 @@ def build_base(raw, out):
                      f"afade=t=out:st={e - s - 0.03:.3f}:d=0.03[a{i}]")
         labels.append(f"[v{i}][a{i}]")
     parts.append("".join(labels) + f"concat=n={len(SEGS)}:v=1:a=1[cv][ca]")
-    parts.append(f"[cv]vignette=PI/4,tpad=stop_duration={END}:stop_mode=add:color=black[vo]")
+    parts.append(f"[cv]{vignette}tpad=stop_duration={END}:stop_mode=add:color=black[vo]")
     parts.append(f"[ca]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,apad=pad_dur={END}[ao]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-filter_complex", ";".join(parts),
                     "-map", "[vo]", "-map", "[ao]", "-r", str(FPS), "-c:v", "libx264", "-crf", "14",
