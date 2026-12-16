@@ -77,3 +77,35 @@ def render(events, total, path):
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(stereo.tobytes())
+
+
+# ---- Style B (bold kinetic) ----
+def slam(gain=0.7):
+    """Low thump + short noise burst, for text that slams onto the screen."""
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    f = 48 + 110 * np.exp(-t / 0.03)
+    boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.001, 0.12)
+    noise = rng.standard_normal(n)
+    noise = np.convolve(noise, np.ones(12) / 12, mode="same") * _env(n, 0.0005, 0.03) * 1.4
+    s = boom + noise
+    return s / np.max(np.abs(s)) * gain
+
+
+def tick(gain=0.5):
+    """Bright marker 'tick' for checkboxes."""
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    blip = np.sin(2 * np.pi * (1800 + 1400 * np.exp(-t / 0.02)) * t) * _env(n, 0.001, 0.03)
+    click = rng.standard_normal(n) * _env(n, 0.0003, 0.003) * 0.6
+    return (blip + click) * gain
+
+
+def shutter(gain=0.45):
+    """Camera-shutter style double click for flash frames."""
+    n = int(0.12 * SR)
+    s = np.zeros(n)
+    for start in (0, int(0.045 * SR)):
+        m = n - start
+        s[start:] += rng.standard_normal(m) * _env(m, 0.0003, 0.008)
+    return s / np.max(np.abs(s)) * gain

@@ -26,3 +26,23 @@ NODE_PATH=$(npm root -g) node render_assets.js      # assets.html -> build/asset
 python3 edit.py path/to/IMG_1209.MOV output/cabut-atau-rawatan-akar.mp4
 ```
 Needs ffmpeg (zscale, tonemap), Pillow, and Playwright. Fonts: Poppins and Playfair Display (OFL).
+
+---
+
+# Style B: bold kinetic (black / yellow / red)
+
+**Video:** `output/cabut-atau-rawatan-akar_STYLE-B.mp4` (1080×1920, ~26s). Same cut as style A, completely different look.
+
+- Hook: **CABUT** / ATAU / **RAWATAN AKAR?** slam in word by word with screen shake and a white flash
+- Grade: high contrast, cooler and desaturated, film grain; slow push-in on every shot plus punch zooms on key words
+- Captions: Anton UPPERCASE with a black outline; the active word sits in a yellow box
+- Tape stickers (Dr. Zai), a red **PILIHAN #1** stamp, a red marker strike through **GIGI PALSU**, **RASA TAK SAMA**
+- "Bila perlu cabut?": full yellow screen, the video shrinks into a tilted polaroid, the checklist gets ticked with a red marker
+- Logo + hand-drawn arrow "jom datang!", yellow progress bar at the top, black end card **TEMPAH TEMUJANJI**
+- SFX: slam, swipe, tick, shutter, ding (`sfx.py`)
+
+Rebuild:
+```
+NODE_PATH=$(npm root -g) node render_assets.js assets_b.html build/assets_b
+python3 edit_b.py path/to/IMG_1209.MOV output/cabut-atau-rawatan-akar_STYLE-B.mp4
+```

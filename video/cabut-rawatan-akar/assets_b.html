@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Style B: bold kinetic, black / yellow / red -->
+<style>
+@font-face{font-family:A;src:url(fonts/Anton-Regular.ttf)}
+@font-face{font-family:M;src:url(fonts/PermanentMarker-Regular.ttf)}
+@font-face{font-family:P;src:url(fonts/Poppins-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:P;src:url(fonts/Poppins-SemiBold.ttf);font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;width:1080px;font-family:A,sans-serif;text-transform:uppercase}
+.a{display:inline-block;padding:70px}
+:root{--y:#FFD400;--r:#E8202A;--k:#0b0b0b}
+.box{display:inline-block;line-height:1;padding:14px 30px 18px}
+
+#h_cabut .box{background:var(--y);color:var(--k);font-size:250px;transform:rotate(-3deg);box-shadow:14px 14px 0 var(--k)}
+#h_atau .t{font-size:96px;color:#fff;letter-spacing:6px;text-shadow:0 0 18px rgba(0,0,0,.7),4px 4px 0 var(--k)}
+#h_rawatan .box{background:var(--k);color:#fff;font-size:140px;white-space:nowrap;transform:rotate(2deg);box-shadow:12px 12px 0 var(--y)}
+#h_rawatan .box span{color:var(--y)}
+
+.tape{display:inline-block;padding:16px 46px 20px;line-height:1;clip-path:polygon(0 8%,3% 0,6% 9%,10% 2%,100% 0,97% 12%,100% 25%,98% 50%,100% 75%,97% 90%,100% 100%,7% 100%,3% 92%,0 100%,2% 70%,0 45%,3% 25%)}
+#t_name .tape{background:var(--y);color:var(--k);font-size:120px;transform:rotate(-4deg)}
+#t_sub .tape{background:var(--k);color:#fff;font-family:P;font-weight:800;font-size:40px;padding:18px 40px;transform:rotate(2deg);text-transform:none}
+#t_sub .tape b{color:var(--y)}
+#t_loc .tape{background:var(--k);color:#fff;font-family:P;font-weight:800;font-size:36px;padding:16px 40px;transform:rotate(-2deg);text-transform:none}
+
+#stamp .s{width:330px;height:330px;border-radius:50%;border:12px solid var(--r);outline:4px solid var(--r);outline-offset:-30px;color:var(--r);display:grid;place-items:center;text-align:center;transform:rotate(-14deg);background:rgba(255,255,255,.88)}
+#stamp .s1{font-size:48px;letter-spacing:4px;line-height:1}
+#stamp .s2{font-size:150px;line-height:.95}
+#hl_rawatan .box{background:var(--y);color:var(--k);font-size:150px;transform:skew(-6deg) rotate(-2deg);box-shadow:12px 12px 0 var(--k)}
+
+#palsu .box{background:#fff;color:var(--k);font-size:160px;transform:rotate(-2deg);box-shadow:12px 12px 0 var(--k)}
+#taksama .box{background:var(--y);color:var(--k);font-size:130px;transform:rotate(3deg);box-shadow:12px 12px 0 var(--k)}
+#taksama .box span{color:var(--r)}
+
+#listbg .bg{width:1080px;height:1920px;background:var(--y);position:relative;overflow:hidden}
+#listbg .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.13) 3px,transparent 3.5px);background-size:30px 30px}
+#listbg{padding:0}
+#ltitle .t1{font-size:120px;color:var(--k);line-height:1}
+#ltitle .t2{font-size:230px;color:var(--r);line-height:.9;text-shadow:10px 10px 0 var(--k)}
+#ltitle .w{text-align:center;transform:rotate(-2deg)}
+.item{display:flex;align-items:center;gap:26px;width:940px}
+.cb{width:96px;height:96px;border:10px solid var(--k);background:#fff;flex:none}
+.it{font-size:78px;color:var(--k);line-height:1}
+#check svg{display:block}
+
+#jom .t{font-family:M;font-size:84px;color:var(--y);text-transform:none;transform:rotate(-8deg);text-shadow:4px 4px 0 var(--k)}
+
+#endbg{padding:0}
+#endbg .bg{width:1080px;height:1920px;background:var(--k);position:relative;overflow:hidden}
+#endbg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,212,0,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(255,212,0,.08) 2px,transparent 2px);background-size:90px 90px}
+#e_tempah .t{font-size:230px;color:var(--y);line-height:.95}
+#e_temujanji .t{font-size:180px;color:#fff;line-height:.95}
+#e_sub .t{font-family:P;font-weight:600;font-size:42px;color:#fff;text-transform:none;letter-spacing:1px}
+#e_sub .t b{color:var(--y);font-weight:800}
+</style>
+</head>
+<body>
+<div id="h_cabut" class="a"><div class="box">CABUT</div></div>
+<div id="h_atau" class="a"><div class="t">ATAU</div></div>
+<div id="h_rawatan" class="a"><div class="box">RAWATAN <span>AKAR?</span></div></div>
+
+<div id="t_name" class="a"><div class="tape">DR. ZAI</div></div>
+<div id="t_sub" class="a"><div class="tape">Dentis · <b>6 tahun</b> pengalaman</div></div>
+
+<div id="stamp" class="a"><div class="s"><div><div class="s1">PILIHAN</div><div class="s2">#1</div></div></div></div>
+<div id="hl_rawatan" class="a"><div class="box">RAWATAN AKAR</div></div>
+
+<div id="palsu" class="a"><div class="box">GIGI PALSU</div></div>
+<div id="taksama" class="a"><div class="box">RASA <span>TAK</span> SAMA</div></div>
+
+<div id="listbg" class="a"><div class="bg"><div class="dots"></div></div></div>
+<div id="ltitle" class="a"><div class="w"><div class="t1">BILA PERLU</div><div class="t2">CABUT?</div></div></div>
+<div id="item1" class="a"><div class="item"><div class="cb"></div><div class="it">TAK DAPAT DISELAMATKAN</div></div></div>
+<div id="item2" class="a"><div class="item"><div class="cb"></div><div class="it">LUBANG TERLALU DALAM</div></div></div>
+<div id="check" class="a"><svg width="150" height="130" viewBox="0 0 150 130"><path d="M12,70 C30,82 44,98 55,116 C75,70 105,32 140,10" fill="none" stroke="#E8202A" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+<div id="t_loc" class="a"><div class="tape">Klinik Pergigian · Taman Equine</div></div>
+<div id="jom" class="a"><div class="t">jom datang!</div></div>
+<div id="arrow" class="a"><svg width="200" height="170" viewBox="0 0 200 170"><path d="M20,150 C40,80 90,40 160,40 M120,12 L165,40 L128,78" fill="none" stroke="#FFD400" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+<div id="endbg" class="a"><div class="bg"><div class="grid"></div></div></div>
+<div id="e_tempah" class="a"><div class="t">TEMPAH</div></div>
+<div id="e_temujanji" class="a"><div class="t">TEMUJANJI</div></div>
+<div id="e_sub" class="a"><div class="t">Klinik Pergigian <b>Dr. Smile</b> · Taman Equine</div></div>
+</body>
+</html>
