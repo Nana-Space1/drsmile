@@ -15,6 +15,8 @@ Edited to follow the Dr. Smile example reel (floss gigi) in Drive `Video/Example
 | 20–23s | Dr. Smile logo + location pill |
 | 23–26s | Blue end card: Smile *with us* · Tempah temujanji |
 
+Sound effects (synthesised in `sfx.py`): pop when a card appears, whoosh on slides and transitions, ding for the logo and end card.
+
 Captions word by word (Poppins Bold); the spoken word is cream, key words blue.
 Grade: HLG HDR → SDR (hable), darker and warmer, vignette; pauses removed with alternating punch-ins.
 

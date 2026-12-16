@@ -11,6 +11,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import sfx
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "build", "assets")
 FONTS = os.path.join(HERE, "fonts")
@@ -307,6 +309,31 @@ class EndCard:
             el.draw(frame, t)
 
 
+def build_sfx(els, end, path):
+    """One sound cue per visual: pop for scale-ins, whoosh for slides/rises/transitions, ding for the logo."""
+    ev = [(0.0, sfx.whoosh(0.5, 0.42))]                      # hook opens
+    used = []
+    for el in els:
+        t = el.t_in
+        if t < 0 or any(abs(t - u) < 0.12 for u in used):    # skip visuals already on screen / doubled cues
+            continue
+        used.append(t)
+        if el.grow:                                           # logo
+            ev.append((t, sfx.ding(0.30)))
+        elif el.anim == "pop":
+            ev.append((t, sfx.pop(0.55)))
+        elif el.anim == "slide":
+            ev.append((t - 0.05, sfx.whoosh(0.35, 0.36, 600, 5000)))
+        else:                                                 # rise / fade
+            ev.append((t - 0.05, sfx.whoosh(0.30, 0.22, 500, 3000)))
+    ev.append((o(15.40) - 0.1, sfx.whoosh(0.55, 0.40, 250, 2600)))   # blur transition
+    ev.append((end.t0 - 0.12, sfx.whoosh(0.5, 0.42)))                 # end card
+    ev.append((end.logo.t_in, sfx.ding(0.34)))
+    ev.append((end.btn.t_in, sfx.pop(0.55)))
+    sfx.render(ev, TOTAL, path)
+    return sorted(round(t, 2) for t, _ in ev)
+
+
 def main():
     raw, out = sys.argv[1], sys.argv[2]
     tmp = os.path.join(HERE, "build")
@@ -316,13 +343,19 @@ def main():
         print("building graded base ...", flush=True)
         build_base(raw, base)
     els, caps, end = build_scene(), Captions(), EndCard(MAIN_DUR)
+    sfx_wav = os.path.join(tmp, "sfx.wav")
+    print("sfx at", build_sfx(els, end, sfx_wav), flush=True)
     n = round(TOTAL * FPS)
     ff = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-i", base,
          "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-         "-filter_complex", "[0:v][1:v]overlay=format=auto,format=yuv420p[v]",
-         "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-         "-profile:v", "high", "-movflags", "+faststart", "-c:a", "copy", "-t", f"{TOTAL:.3f}", out],
+         "-i", sfx_wav,
+         "-filter_complex", "[0:v][1:v]overlay=format=auto,format=yuv420p[v];"
+                            "[2:a]volume=0.8[fx];[0:a][fx]amix=inputs=2:duration=first:normalize=0,"
+                            "alimiter=limit=0.95[a]",
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+         "-profile:v", "high", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "256k",
+         "-t", f"{TOTAL:.3f}", out],
         stdin=subprocess.PIPE)
     blank = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for f in range(n):
