@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}html,body{background:transparent}body{width:1080px;height:1920px;overflow:hidden;position:relative}
+svg{position:absolute}
+</style></head><body>
+<script>
+const tooth='<path d="M20 8 C 32 0 44 4 50 10 C 56 4 68 0 80 8 C 94 20 90 44 84 58 C 80 70 78 86 74 100 C 71 110 62 110 60 98 C 58 86 56 74 50 74 C 44 74 42 86 40 98 C 38 110 29 110 26 100 C 22 86 20 70 16 58 C 10 44 6 20 20 8Z" fill="none" stroke="#1584c4" stroke-width="5" stroke-linejoin="round"/>';
+const spark='<path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42Z" fill="#1584c4"/>';
+const brush='<rect x="8" y="44" width="70" height="14" rx="7" fill="none" stroke="#1584c4" stroke-width="5"/><path d="M78 40 h18 v22 h-18z" fill="none" stroke="#1584c4" stroke-width="5"/><path d="M82 40 v-12 M88 40 v-12 M94 40 v-12" stroke="#1584c4" stroke-width="4"/>';
+const items=[];let seed=7;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const shapes=[tooth,tooth,spark,brush,tooth];
+for(let row=0;row<9;row++)for(let col=0;col<4;col++){
+ const x=col*280+(row%2?140:0)+ (r()-.5)*60-40, y=row*215+(r()-.5)*50;
+ const sh=shapes[Math.floor(r()*shapes.length)], s=0.55+r()*0.5, rot=(r()-.5)*50, op=0.07+r()*0.06;
+ document.write(`<svg viewBox="0 0 110 110" width="${110*s}" height="${110*s}" style="left:${x}px;top:${y}px;opacity:${op};transform:rotate(${rot}deg)">${sh}</svg>`);}
+</script></body></html>
