@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/three.min.js"></script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 500; src: url(assets/fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url(assets/fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 700; src: url(assets/fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 800; src: url(assets/fonts/poppins-latin-800-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 900; src: url(assets/fonts/poppins-latin-900-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Playfair"; font-weight: 700; font-style: italic; src: url(assets/fonts/playfair-display-latin-700-italic.woff2) format("woff2"); }
+      :root { --ink: #0b3a55; --brand: #1584c4; --red: #e0283c; --yellow: #ffd54a; --green: #19b36b; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: "Poppins", sans-serif; color: #fff; }
+      .clip { position: absolute; inset: 0; }
+      .abs { position: absolute; }
+
+      /* original footage, untouched (no grade, no filter, no overlay tint) */
+      #vwrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #main { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+
+      /* text that sits directly on footage: stroke + shadow instead of any darkening layer */
+      .ontop { color: #fff; -webkit-text-stroke: 3px #0b3a55; paint-order: stroke fill; text-shadow: 0 5px 0 #0b3a55, 0 8px 24px rgba(0,0,0,0.45); }
+
+      /* hook */
+      #hook { left: 0; right: 0; top: 150px; text-align: center; }
+      #hook .l1 { font-weight: 900; font-size: 118px; line-height: 1; letter-spacing: -0.03em; }
+      #hook .l2 { display: inline-block; margin-top: 26px; padding: 12px 40px 18px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 800; font-size: 60px; line-height: 1.05; box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+      #hook .l2 em { font-family: "Playfair"; color: var(--brand); }
+      #hookcard { left: 90px; top: 560px; width: 900px; height: 380px; border-radius: 36px; overflow: hidden; border: 8px solid #fff; box-shadow: 0 24px 60px rgba(0,0,0,0.4); background: #fff; }
+      #hookcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #hc-after { clip-path: inset(0 0 0 100%); }
+      #hc-div { left: 900px; top: 0; width: 8px; height: 380px; background: #fff; }
+      .ring { position: absolute; border: 7px solid #ffd54a; border-radius: 50%; box-shadow: 0 0 0 3px rgba(11,58,85,0.35), 0 0 26px rgba(255,213,74,0.8); }
+      .tag { position: absolute; left: 24px; top: 22px; padding: 8px 22px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 800; font-size: 28px; letter-spacing: 0.06em; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+      .tag.red { background: var(--red); color: #fff; }
+      .tag.green { background: var(--green); color: #fff; }
+      #clinicchip { left: 60px; top: 1760px; display: flex; align-items: center; gap: 18px; padding: 14px 30px 14px 14px; border-radius: 26px; background: #fff; color: var(--ink); box-shadow: 0 16px 36px rgba(0,0,0,0.3); }
+      #clinicchip img { width: 84px; height: 84px; }
+      #clinicchip .n { font-weight: 800; font-size: 38px; line-height: 1.05; }
+      #clinicchip .r { font-weight: 500; font-size: 26px; opacity: 0.85; }
+      #lbl-open { left: 0; right: 0; top: 330px; text-align: center; }
+      #lbl-open span { display: inline-block; padding: 16px 40px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 800; font-size: 52px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+
+      /* top panel (graphics area), footage stays untouched below it */
+      #panel { left: 0; top: 0; width: 1080px; height: 900px; background: #fff; border-radius: 0 0 56px 56px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
+      #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 900px; display: block; }
+      .scene { position: absolute; inset: 0; opacity: 0; }
+      .title { position: absolute; left: 0; right: 0; top: 50px; text-align: center; color: var(--ink); font-weight: 900; font-size: 66px; letter-spacing: -0.02em; line-height: 1.08; }
+      .title em { font-family: "Playfair"; color: var(--brand); }
+      .title .n { display: inline-block; width: 78px; height: 78px; margin-right: 14px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 48px; line-height: 78px; vertical-align: 6px; }
+      .pill { position: absolute; padding: 12px 30px; border-radius: 999px; font-weight: 800; font-size: 40px; white-space: nowrap; box-shadow: 0 10px 26px rgba(0,60,90,0.22); }
+      .pill.w { background: #fff; color: var(--ink); border: 3px solid #d7e6ef; }
+      .pill.b { background: var(--brand); color: #fff; }
+      .pill.r { background: var(--red); color: #fff; }
+      .pill.g { background: var(--green); color: #fff; }
+      .pill.c { background: #3cc8e8; color: #fff; }
+      .pill.s { background: #8d96a0; color: #fff; }
+      .sub { position: absolute; font-weight: 600; font-size: 34px; color: #4b6a7d; white-space: nowrap; }
+
+      /* calendar */
+      #cal { position: absolute; left: 50px; top: 250px; width: 980px; height: 210px; display: flex; gap: 16px; }
+      .day { position: relative; overflow: hidden; flex: 1; border-radius: 26px; background: #f1f6f9; border: 4px solid #d7e6ef; color: var(--ink); text-align: center; }
+      .day .h { margin-top: 26px; font-weight: 600; font-size: 28px; opacity: 0.7; }
+      .day .d { font-weight: 900; font-size: 84px; line-height: 1; }
+      .day .fill { position: absolute; inset: -4px; border-radius: 26px; background: var(--brand); color: #fff; text-align: center; }
+      .day .fill .h { opacity: 0.85; }
+      .day .x { position: absolute; inset: -4px; border-radius: 26px; background: var(--red); color: #fff; font-weight: 900; font-size: 110px; line-height: 210px; opacity: 0; }
+      .day .ok { position: absolute; inset: -4px; border-radius: 26px; background: var(--green); color: #fff; text-align: center; opacity: 0; }
+      #warn { position: absolute; left: 90px; top: 540px; width: 900px; height: 210px; border-radius: 34px; background: #fff3f4; border: 4px solid #f5c2c8; display: flex; align-items: center; gap: 28px; padding: 0 40px; color: var(--ink); }
+      #warn .t { font-weight: 800; font-size: 44px; line-height: 1.15; }
+      #warn .t b { color: var(--red); }
+      #banner { position: absolute; left: 140px; top: 560px; width: 800px; padding: 30px 0; border-radius: 999px; background: var(--red); color: #fff; text-align: center; font-weight: 900; font-size: 58px; box-shadow: 0 18px 40px rgba(224,40,60,0.35); }
+
+      /* steps */
+      .step { position: absolute; left: 520px; width: 520px; height: 150px; border-radius: 30px; background: #fff; border: 4px solid #d7e6ef; display: flex; align-items: center; gap: 22px; padding: 0 24px; color: var(--ink); box-shadow: 0 10px 26px rgba(0,60,90,0.12); }
+      .step .k { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 900; font-size: 42px; line-height: 76px; text-align: center; }
+      .step .t { font-weight: 800; font-size: 36px; line-height: 1.1; }
+
+      /* photos */
+      .ph { position: absolute; left: 0; top: 170px; width: 1080px; height: 620px; overflow: hidden; }
+      .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #phA { clip-path: inset(0 0 0 100%); }
+      #phDiv { left: 1080px; top: 170px; width: 8px; height: 620px; background: #fff; box-shadow: 0 0 20px rgba(0,0,0,0.3); }
+
+      /* shade guide */
+      #shades { position: absolute; left: 70px; top: 270px; width: 940px; height: 330px; display: flex; gap: 14px; }
+      .tab { position: relative; flex: 1; }
+      .tab .sw { height: 250px; border-radius: 18px 18px 46px 46px; box-shadow: inset 0 -10px 20px rgba(0,0,0,0.08), 0 8px 20px rgba(0,60,90,0.12); }
+      .tab .l { margin-top: 14px; text-align: center; color: var(--ink); font-weight: 700; font-size: 30px; }
+      #mark { position: absolute; left: 0; top: 640px; width: 150px; text-align: center; color: var(--ink); font-weight: 800; font-size: 34px; }
+      #mark .tri { width: 0; height: 0; margin: 0 auto 8px; border-left: 26px solid transparent; border-right: 26px solid transparent; border-bottom: 34px solid var(--red); }
+
+      /* gel swap, counter, compare, options */
+      .gcard { position: absolute; top: 260px; width: 400px; height: 430px; border-radius: 40px; background: #f6fafc; border: 4px solid #d7e6ef; text-align: center; color: var(--ink); }
+      .gcard .t { position: absolute; left: 0; right: 0; bottom: 40px; font-weight: 800; font-size: 46px; }
+      .gcard .bad { position: absolute; right: 24px; top: 24px; width: 72px; height: 72px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 900; font-size: 46px; line-height: 72px; }
+      .gcard .good { position: absolute; right: 24px; top: 24px; width: 72px; height: 72px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 900; font-size: 46px; line-height: 72px; }
+      #garrow { position: absolute; left: 495px; top: 420px; width: 90px; height: 90px; }
+      #cnt { position: absolute; left: 0; right: 0; top: 190px; text-align: center; color: var(--brand); font-weight: 900; font-size: 360px; line-height: 1; letter-spacing: -0.04em; }
+      #cnt .xx { font-size: 200px; vertical-align: 60px; margin-right: 10px; color: var(--ink); }
+      #cnt .num { position: relative; display: inline-block; width: 230px; height: 360px; vertical-align: top; }
+      #cnt .num span { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+      .swb { position: absolute; top: 250px; width: 320px; text-align: center; color: var(--ink); font-weight: 800; font-size: 38px; }
+      .swb .sw { width: 260px; height: 330px; margin: 0 auto 20px; border-radius: 30px 30px 110px 110px; box-shadow: inset 0 -14px 26px rgba(0,0,0,0.1), 0 12px 30px rgba(0,60,90,0.18); }
+      #neq { position: absolute; left: 470px; top: 330px; width: 140px; text-align: center; color: var(--red); font-weight: 900; font-size: 150px; line-height: 1; }
+      .ocard { position: absolute; top: 230px; width: 420px; height: 520px; border-radius: 40px; background: #f6fafc; border: 4px solid #d7e6ef; text-align: center; color: var(--ink); }
+      .ocard svg { margin-top: 50px; }
+      .ocard .t { position: absolute; left: 0; right: 0; bottom: 70px; font-weight: 900; font-size: 58px; }
+      .ocard .s { position: absolute; left: 0; right: 0; bottom: 30px; font-weight: 600; font-size: 28px; opacity: 0.7; }
+      #ortxt { position: absolute; left: 490px; top: 450px; width: 100px; text-align: center; color: #8aa3b3; font-weight: 800; font-size: 40px; }
+
+      /* captions: sentence chunks */
+      #caps { left: 60px; right: 60px; top: 1450px; height: 200px; }
+      .cpage { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; font-weight: 700; font-size: 58px; line-height: 1.2; color: #fff;
+               -webkit-text-stroke: 3px #0b3a55; paint-order: stroke fill; text-shadow: 0 5px 0 #0b3a55, 0 8px 22px rgba(0,0,0,0.5); }
+      .cpage b { color: var(--yellow); font-weight: 800; }
+
+      /* end card */
+      #endcard { background: #fff; clip-path: circle(0% at 50% 50%); }
+      #endcard .lg { position: absolute; left: 290px; top: 420px; width: 500px; height: 500px; filter: drop-shadow(0 25px 50px rgba(0,60,90,0.3)); }
+      #endcard .t1 { position: absolute; left: 0; right: 0; top: 990px; text-align: center; color: var(--ink); font-weight: 900; font-size: 84px; letter-spacing: -0.02em; }
+      #endcard .t1 em { font-family: "Playfair"; color: var(--brand); }
+      #endcard .t2 { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; color: var(--ink); font-weight: 500; font-size: 40px; opacity: 0.85; }
+      #endcard .btn { position: absolute; left: 240px; width: 600px; top: 1220px; padding: 26px 0; text-align: center; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 800; font-size: 46px; box-shadow: 0 20px 50px rgba(21,132,196,0.4); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="81.2" data-width="1080" data-height="1920">
+
+      <!-- ===== original footage ===== -->
+      <div id="vwrap">
+        <video id="main" src="assets/main.mp4" data-start="0" data-duration="78.27" data-media-start="0" data-has-audio="true" data-volume="1" data-track-index="0" playsinline></video>
+      </div>
+
+      <!-- ===== HOOK 0–3.3 (on full footage) ===== -->
+      <div id="hook" class="abs" data-start="0" data-duration="3.5" data-track-index="2">
+        <div class="l1 ontop" id="hk1">GIGI GELAP?</div>
+        <div class="l2" id="hk2">Boleh putih semula dari <em>dalam</em></div>
+      </div>
+      <div id="hookcard" class="abs" data-start="0.9" data-duration="2.6" data-track-index="2">
+        <img src="assets/img/before.jpg" alt="" />
+        <div id="hc-after" class="clip"><img src="assets/img/after.jpg" alt="" /></div>
+        <div id="hc-div" class="abs"></div>
+        <div class="ring" id="hrB" style="left:555px;top:44px;width:120px;height:165px"></div>
+        <div class="ring" id="hrA" style="left:547px;top:65px;width:120px;height:170px"></div>
+        <div class="tag red" id="hc-t1">SEBELUM</div>
+        <div class="tag green" id="hc-t2" style="left:auto;right:24px">SELEPAS</div>
+      </div>
+      <div id="clinicchip" class="abs" data-start="0.6" data-duration="4.4" data-track-index="2">
+        <img src="assets/img/logo.png" alt="" />
+        <div><div class="n">Internal Bleaching</div><div class="r">Klinik Pergigian Dr. Smile · Taman Equine</div></div>
+      </div>
+      <div id="lbl-open" class="abs" data-start="3.3" data-duration="1.8" data-track-index="2"><span>Buka bahagian belakang gigi</span></div>
+
+      <!-- ===== TOP PANEL 5.0–78.2 ===== -->
+      <div id="panel" class="abs" data-start="4.9" data-duration="73.3" data-track-index="2">
+        <canvas id="gl" width="1080" height="900"></canvas>
+
+        <!-- A: root canal first -->
+        <div class="scene" id="scA">
+          <div class="title">Internal <em>Bleaching</em></div>
+          <div class="pill b" id="aP1" style="left:90px;top:640px"><span>①</span> Rawatan akar dulu</div>
+          <div class="sub" id="aS1" style="left:130px;top:730px">saraf dimatikan</div>
+        </div>
+        <!-- B: gel from the back -->
+        <div class="scene" id="scB">
+          <div class="title"><span class="n">2</span>Gel dari <em>belakang</em> gigi</div>
+          <div class="pill c" id="bP1" style="left:640px;top:300px">Gel bleaching</div>
+          <div class="pill s" id="bP2" style="left:560px;top:620px">Tampalan sementara</div>
+        </div>
+        <!-- C: 5 days -->
+        <div class="scene" id="scC">
+          <div class="title" id="cT1">Maksimum <em>5 hari</em></div>
+          <div class="title" id="cT2">Plan <em>betul-betul</em></div>
+          <div id="cal">
+            <div class="day"><div class="h">Hari</div><div class="d">1</div></div>
+            <div class="day"><div class="h">Hari</div><div class="d">2</div></div>
+            <div class="day"><div class="h">Hari</div><div class="d">3</div></div>
+            <div class="day"><div class="h">Hari</div><div class="d">4<span id="d4ck" style="display:inline-block;width:0;overflow:hidden;vertical-align:top">✓</span></div></div>
+            <div class="day"><div class="h">Hari</div><div class="d">5</div></div>
+            <div class="day" id="d6" style="border-style:dashed"><div class="h" id="d6h">Hari</div><div class="d"><span id="d6a">6</span><span id="d6b" style="display:none">✕</span></div></div>
+          </div>
+          <div id="warn">
+            <svg width="120" height="110" viewBox="0 0 120 110"><path d="M60 6 L114 102 H6 Z" fill="#e0283c" stroke="#e0283c" stroke-width="8" stroke-linejoin="round"/><rect x="54" y="36" width="12" height="36" rx="6" fill="#fff"/><circle cx="60" cy="86" r="7" fill="#fff"/></svg>
+            <div class="t">Lebih 5 hari = risiko<br><b>resorption</b> akar gigi</div>
+          </div>
+          <div id="banner">Jangan lebih 5 hari!</div>
+        </div>
+        <!-- D: ECRR -->
+        <div class="scene" id="scD">
+          <div class="title" id="dT0">⚠ <em>Risiko</em></div>
+          <div class="title" id="dT1" style="font-size:58px">External Cervical<br><em>Root Resorption</em></div>
+          <div class="pill r" id="dP1" style="left:60px;top:770px">Gel terlalu lama</div>
+          <div class="pill r" id="dP2" style="left:530px;top:770px">Kebocoran (leaking)</div>
+        </div>
+        <!-- E: after 5 days -->
+        <div class="scene" id="scE">
+          <div class="title">Selepas <em>5 hari</em></div>
+          <div class="step" id="e1" style="top:220px"><div class="k">1</div><div class="t">Buka tampalan sementara</div></div>
+          <div class="step" id="e2" style="top:400px"><div class="k">2</div><div class="t">Keluarkan gel</div></div>
+          <div class="step" id="e3" style="top:580px"><div class="k">3</div><div class="t">Tampalan kekal</div></div>
+        </div>
+        <!-- F: before / after -->
+        <div class="scene" id="scF">
+          <div class="title" style="top:40px;font-size:60px">Warna <em>bertambah baik</em></div>
+          <div class="ph" id="phB"><img src="assets/img/before.jpg" alt="" /></div>
+          <div class="ph" id="phA"><img src="assets/img/after.jpg" alt="" /></div>
+          <div class="abs" id="phDiv"></div>
+          <div class="ring" id="frB" style="left:694px;top:298px;width:150px;height:215px"></div>
+          <div class="ring" id="frA" style="left:668px;top:336px;width:145px;height:210px"></div>
+          <div class="tag red" id="fT1" style="top:200px;left:30px">SEBELUM</div>
+          <div class="tag green" id="fT2" style="top:200px;left:auto;right:30px">SELEPAS</div>
+        </div>
+        <!-- G: monitor shade -->
+        <div class="scene" id="scG">
+          <div class="title">Pantau <em>warna</em> (shade)</div>
+          <div id="shades">
+            <div class="tab"><div class="sw" style="background:#fbf8f0"></div><div class="l">B1</div></div>
+            <div class="tab"><div class="sw" style="background:#f6efdc"></div><div class="l">A1</div></div>
+            <div class="tab"><div class="sw" style="background:#efe2c2"></div><div class="l">A2</div></div>
+            <div class="tab"><div class="sw" style="background:#e6d3a8"></div><div class="l">A3</div></div>
+            <div class="tab"><div class="sw" style="background:#d9c08e"></div><div class="l">A3.5</div></div>
+            <div class="tab"><div class="sw" style="background:#c7ab78"></div><div class="l">A4</div></div>
+            <div class="tab"><div class="sw" style="background:#a69479"></div><div class="l">C4</div></div>
+          </div>
+          <div id="mark"><div class="tri"></div>Gigi</div>
+        </div>
+        <!-- H: swap gel -->
+        <div class="scene" id="scH">
+          <div class="title">Tukar <em>gel baru</em></div>
+          <div class="gcard" id="h1" style="left:70px">
+            <svg width="260" height="260" viewBox="0 0 260 260" style="margin-top:40px"><rect x="40" y="110" width="150" height="46" rx="12" fill="#d7e6ef"/><rect x="48" y="118" width="70" height="30" rx="6" fill="#9fb4c0"/><rect x="190" y="124" width="40" height="18" rx="5" fill="#b7c6cf"/><rect x="18" y="100" width="26" height="66" rx="6" fill="#b7c6cf"/></svg>
+            <div class="t">Gel lama</div><div class="bad" id="h1x">✕</div></div>
+          <svg id="garrow" viewBox="0 0 90 90"><path d="M10 45 H 70 M 50 22 L 74 45 L 50 68" fill="none" stroke="#1584c4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="gcard" id="h2" style="left:610px">
+            <svg width="260" height="260" viewBox="0 0 260 260" style="margin-top:40px"><rect x="40" y="110" width="150" height="46" rx="12" fill="#d8f4fb"/><rect x="48" y="118" width="128" height="30" rx="6" fill="#3cc8e8"/><rect x="190" y="124" width="40" height="18" rx="5" fill="#7fd9ee"/><rect x="18" y="100" width="26" height="66" rx="6" fill="#7fd9ee"/><path d="M200 70 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#ffd54a"/></svg>
+            <div class="t">Gel baru</div><div class="good" id="h2ok">✓</div></div>
+        </div>
+        <!-- I: repeat x2 -->
+        <div class="scene" id="scI">
+          <div class="title">Ulang <em>sekurang-kurangnya</em></div>
+          <div id="cnt"><span class="xx">×</span><span class="num"><span id="n1">1</span><span id="n2">2</span></span></div>
+          <div class="sub" style="left:0;right:0;top:600px;text-align:center;font-size:44px;color:var(--ink);font-weight:800">kali rawatan gel</div>
+        </div>
+        <!-- J: shade mismatch -->
+        <div class="scene" id="scJ">
+          <div class="title" style="font-size:60px">Kalau warna <em>masih tak sama</em></div>
+          <div class="swb" id="j1" style="left:120px"><div class="sw" style="background:#d9c08e"></div>Gigi dirawat</div>
+          <div id="neq">≠</div>
+          <div class="swb" id="j2" style="left:640px"><div class="sw" style="background:#f6efdc"></div>Shade asal</div>
+        </div>
+        <!-- K: veneer / crown -->
+        <div class="scene" id="scK">
+          <div class="title">Top up <em>dengan</em></div>
+          <div class="ocard" id="k1" style="left:50px">
+            <svg width="260" height="280" viewBox="0 0 260 280"><path d="M70 40 Q 130 10 190 40 L 200 200 Q 200 250 130 255 Q 60 250 60 200 Z" fill="#efe6d2" stroke="#c9bfa8" stroke-width="4"/><path d="M86 36 Q 130 16 174 36 L 182 198 Q 182 236 130 240 Q 78 236 78 198 Z" fill="#fffdf8" stroke="#1584c4" stroke-width="5" transform="translate(-14 6)"/></svg>
+            <div class="t">Veneer</div><div class="s">lapisan nipis di depan</div></div>
+          <div id="ortxt">atau</div>
+          <div class="ocard" id="k2" style="left:610px">
+            <svg width="260" height="280" viewBox="0 0 260 280"><path d="M100 150 L 110 260 Q 130 270 150 260 L 160 150 Z" fill="#efe6d2" stroke="#c9bfa8" stroke-width="4"/><path d="M60 40 Q 130 0 200 40 Q 214 100 196 160 Q 130 180 64 160 Q 46 100 60 40 Z" fill="#fffdf8" stroke="#1584c4" stroke-width="5"/></svg>
+            <div class="t">Crown</div><div class="s">sarung penuh gigi</div></div>
+        </div>
+        <!-- L: result -->
+        <div class="scene" id="scL">
+          <div class="ph" style="top:0;height:900px"><div id="lzoom" class="clip"><img src="assets/img/after.jpg" alt="" /><div class="ring" id="lr" style="left:727px;top:250px;width:200px;height:290px"></div></div></div>
+          <div class="pill g" id="lP" style="left:110px;top:760px">✓ Kebanyakan kes: warna sama</div>
+        </div>
+      </div>
+
+      <!-- ===== captions ===== -->
+      <div id="caps" class="abs" data-start="0" data-duration="78.27" data-track-index="3"></div>
+
+      <!-- ===== end card ===== -->
+      <div id="endcard" class="clip" data-start="78.15" data-duration="3.05" data-track-index="4">
+        <img class="lg" id="e-lg" src="assets/img/logo.png" alt="" />
+        <div class="t1" id="e-t1">Smile <em>with us</em></div>
+        <div class="t2" id="e-t2">Klinik Pergigian Dr. Smile · Taman Equine</div>
+        <div class="btn" id="e-btn">Tempah temujanji</div>
+      </div>
+
+      <!-- ===== audio ===== -->
+      <audio id="music" src="assets/sfx/music.mp3" data-start="0" data-duration="81.2" data-volume="0.45" data-fade-in="0.8" data-fade-out="2.0" data-track-index="6"></audio>
+      <!--SFX-->
+    </div>
+
+    <script>
+      const WORDS = /*WORDS*/;
+      const HOT = new Set(["bleaching,","bleaching","akar","akar,","saraf","5","lima","empat.","gel","gel,","gel.","sementara.","sementara,","kekal","resorption","resorption.","external","cervical","root","leaking.","lama.","improve","color","shade","2","veneer","crown","sama","terus.","baru."]);
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const SPLIT = 430;   // footage shifts down while the top panel is shown
+
+      /* ---------- layout: hook on full footage, then panel + footage below ---------- */
+      tl.set("#panel", { y: -960 }, 0);
+      tl.to("#panel", { y: 0, duration: 0.55, ease: "expo.out" }, 4.95);
+      tl.to("#vwrap", { y: SPLIT, duration: 0.55, ease: "expo.out" }, 4.95);
+      tl.set("#caps", { top: 1450 }, 0);
+      tl.set("#caps", { top: 1660 }, 5.0);
+
+      /* ---------- HOOK ---------- */
+      tl.from("#hk1", { scale: 1.6, opacity: 0, filter: "blur(12px)", duration: 0.45, ease: "expo.out" }, 0.05);
+      tl.from("#hk2", { scale: 0, rotation: -5, duration: 0.45, ease: "back.out(2.2)" }, 0.55);
+      tl.from("#hookcard", { y: 120, scale: 0.8, opacity: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.9);
+      tl.set("#hc-t2", { opacity: 0 }, 0);
+      tl.fromTo("#hc-after", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.9, ease: "power2.inOut", immediateRender: false }, 1.7);
+      tl.fromTo("#hc-div", { x: 0 }, { x: -908, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 1.7);
+      tl.set(["#hrB", "#hrA"], { opacity: 0 }, 0);
+      tl.fromTo("#hrB", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, 1.2);
+      tl.to("#hrB", { opacity: 0, duration: 0.15 }, 1.85);
+      tl.fromTo("#hrA", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, 2.55);
+      tl.to("#hc-t1", { opacity: 0, duration: 0.2 }, 2.2);
+      tl.to("#hc-t2", { opacity: 1, duration: 0.2 }, 2.5);
+      tl.from("#clinicchip", { x: -800, duration: 0.55, ease: "expo.out" }, 0.6);
+      tl.to(["#hook", "#hookcard"], { y: -80, opacity: 0, duration: 0.3, ease: "power2.in", stagger: 0.05 }, 3.15);
+      tl.from("#lbl-open span", { scale: 0, duration: 0.4, ease: "back.out(2.2)" }, 3.35);
+      tl.to("#clinicchip", { x: -800, duration: 0.35, ease: "power2.in" }, 4.6);
+      tl.to("#lbl-open", { opacity: 0, duration: 0.2 }, 4.9);
+
+      /* ---------- scene switching inside the panel ---------- */
+      const show = (id, a, b) => {
+        tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: false }, a);
+        tl.to(id, { opacity: 0, duration: 0.2 }, b);
+      };
+      const pop = (id, t, d = 0.4) => tl.from(id, { scale: 0, opacity: 0, duration: d, ease: "back.out(2.2)" }, t);
+      const slide = (id, t) => tl.from(id, { x: 600, opacity: 0, duration: 0.45, ease: "expo.out" }, t);
+      const titleIn = (id, t) => tl.from(id, { y: -40, opacity: 0, duration: 0.45, ease: "expo.out" }, t);
+      // 3D canvas visibility: A, B, D, E
+      tl.set("#gl", { opacity: 1 }, 0);
+      tl.to("#gl", { opacity: 0, duration: 0.2 }, 15.0);
+      tl.to("#gl", { opacity: 1, duration: 0.25 }, 34.3);
+      tl.to("#gl", { opacity: 0, duration: 0.2 }, 50.1);
+
+      // A 5.0–10.2
+      show("#scA", 5.0, 10.15);
+      titleIn("#scA .title", 5.3);
+      pop("#aP1", 8.1);
+      tl.from("#aS1", { y: 20, opacity: 0, duration: 0.35 }, 9.2);
+      // B 10.3–15.0
+      show("#scB", 10.3, 15.0);
+      titleIn("#scB .title", 10.35);
+      pop("#bP1", 12.3);
+      pop("#bP2", 14.0);
+      // C 15.1–34.2
+      show("#scC", 15.1, 34.2);
+      titleIn("#cT1", 15.25);
+      tl.to("#cT1", { opacity: 0, duration: 0.2 }, 28.5);
+      tl.set("#cT2", { opacity: 0 }, 0);
+      tl.fromTo("#cT2", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "expo.out", immediateRender: false }, 28.6);
+      document.querySelectorAll(".day").forEach((d, i) => { if (i < 5) {
+        tl.to(d, { backgroundColor: "#1584c4", borderColor: "#1584c4", color: "#ffffff", duration: 0.2 }, 16.3 + i * 0.48);
+        tl.fromTo(d, { scale: 0.85 }, { scale: 1, duration: 0.35, ease: "back.out(2.6)", immediateRender: false }, 16.3 + i * 0.48);
+      } });
+      tl.to("#d6", { backgroundColor: "#e0283c", borderColor: "#e0283c", borderStyle: "solid", color: "#ffffff", duration: 0.2 }, 21.6);
+      tl.fromTo("#d6", { scale: 1.25 }, { scale: 1, duration: 0.3, ease: "back.out(2)", immediateRender: false }, 21.6);
+      tl.set("#d6h", { opacity: 0.85 }, 21.6);
+      tl.set("#d6a", { display: "none" }, 21.6);
+      tl.set("#d6b", { display: "inline" }, 21.6);
+      tl.set("#warn", { opacity: 0 }, 0);
+      tl.fromTo("#warn", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "expo.out", immediateRender: false }, 24.1);
+      tl.to("#warn", { opacity: 0, y: 40, duration: 0.25 }, 32.2);
+      const d4 = document.querySelectorAll(".day")[3];
+      tl.to(d4, { backgroundColor: "#19b36b", borderColor: "#19b36b", duration: 0.2 }, 32.55);
+      tl.fromTo(d4, { scale: 0.8 }, { scale: 1, duration: 0.35, ease: "back.out(2.4)", immediateRender: false }, 32.55);
+      tl.to("#d4ck", { width: 56, duration: 0.25 }, 32.6);
+      tl.set("#banner", { opacity: 0 }, 0);
+      tl.fromTo("#banner", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, 33.25);
+      // D 34.3–43.4
+      show("#scD", 34.3, 43.4);
+      titleIn("#dT0", 34.4);
+      tl.to("#dT0", { opacity: 0, duration: 0.2 }, 36.4);
+      tl.set("#dT1", { opacity: 0 }, 0);
+      tl.fromTo("#dT1", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "expo.out", immediateRender: false }, 36.6);
+      pop("#dP1", 40.8);
+      pop("#dP2", 42.6);
+      // E 43.5–50.1
+      show("#scE", 43.5, 50.1);
+      titleIn("#scE .title", 43.6);
+      slide("#e1", 44.45); slide("#e2", 46.8); slide("#e3", 49.0);
+      // F 50.2–53.8
+      show("#scF", 50.2, 53.8);
+      tl.set(["#fT2", "#phDiv"], { opacity: 0 }, 0);
+      tl.set(["#frB", "#frA"], { opacity: 0 }, 0);
+      tl.fromTo("#frB", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)", immediateRender: false }, 50.6);
+      tl.to("#frB", { opacity: 0, duration: 0.15 }, 51.4);
+      tl.fromTo("#frA", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)", immediateRender: false }, 52.55);
+      tl.set("#phDiv", { opacity: 1 }, 51.3);
+      tl.fromTo("#phA", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 1.1, ease: "power2.inOut", immediateRender: false }, 51.3);
+      tl.fromTo("#phDiv", { x: 0 }, { x: -1088, duration: 1.1, ease: "power2.inOut", immediateRender: false }, 51.3);
+      tl.to("#fT1", { opacity: 0, duration: 0.2 }, 51.8);
+      tl.fromTo("#fT2", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.4)", immediateRender: false }, 52.5);
+      // G 53.85–58.95
+      show("#scG", 53.85, 58.95);
+      titleIn("#scG .title", 53.9);
+      tl.from(".tab", { y: 80, opacity: 0, duration: 0.35, ease: "back.out(1.8)", stagger: 0.06 }, 54.1);
+      tl.set("#mark", { x: 70 + 4 * 146.3 - 2, opacity: 0 }, 0);
+      tl.to("#mark", { opacity: 1, duration: 0.3 }, 55.7);
+      tl.to("#mark", { x: 70 + 3.6 * 146.3, duration: 1.2, ease: "power2.inOut" }, 57.3);
+      // H 59.0–62.25
+      show("#scH", 59.0, 62.25);
+      titleIn("#scH .title", 59.05);
+      tl.from("#h1", { x: -300, opacity: 0, duration: 0.4, ease: "expo.out" }, 59.3);
+      pop("#h1x", 60.18, 0.3);
+      tl.from("#garrow", { x: -40, opacity: 0, duration: 0.3 }, 60.9);
+      tl.from("#h2", { x: 300, opacity: 0, duration: 0.4, ease: "expo.out" }, 61.3);
+      pop("#h2ok", 61.75, 0.3);
+      // I 62.3–65.4
+      show("#scI", 62.3, 65.4);
+      titleIn("#scI .title", 62.35);
+      tl.from("#cnt", { scale: 0.4, opacity: 0, duration: 0.45, ease: "back.out(1.8)" }, 63.1);
+      tl.set("#n2", { y: 360, opacity: 0 }, 0);
+      tl.to("#n1", { y: -360, opacity: 0, duration: 0.35, ease: "power3.in" }, 64.1);
+      tl.to("#n2", { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.8)" }, 64.2);
+      // J 65.45–71.3
+      show("#scJ", 65.45, 71.3);
+      titleIn("#scJ .title", 65.5);
+      tl.from("#j1", { y: 80, opacity: 0, duration: 0.4, ease: "back.out(1.8)" }, 67.5);
+      tl.from("#j2", { y: 80, opacity: 0, duration: 0.4, ease: "back.out(1.8)" }, 69.9);
+      pop("#neq", 69.2, 0.35);
+      // K 71.35–75.85
+      show("#scK", 71.35, 75.85);
+      titleIn("#scK .title", 71.4);
+      tl.from("#k1", { y: 120, opacity: 0, duration: 0.45, ease: "back.out(1.6)" }, 73.3);
+      tl.from("#ortxt", { opacity: 0, duration: 0.3 }, 73.9);
+      tl.from("#k2", { y: 120, opacity: 0, duration: 0.45, ease: "back.out(1.6)" }, 74.9);
+      // L 75.9–78.2
+      show("#scL", 75.9, 78.4);
+      tl.from("#lzoom", { scale: 1.2, duration: 2.4, ease: "none" }, 75.9);
+      tl.from("#lr", { scale: 0, opacity: 0, duration: 0.35, ease: "back.out(2.5)" }, 76.2);
+      tl.from("#lP", { y: 80, opacity: 0, duration: 0.4, ease: "back.out(2)" }, 76.6);
+
+      /* ---------- end card ---------- */
+      tl.fromTo("#endcard", { clipPath: "circle(0% at 50% 35%)" }, { clipPath: "circle(150% at 50% 35%)", duration: 0.7, ease: "power3.inOut" }, 78.15);
+      tl.from("#e-lg", { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(1.8)" }, 78.35);
+      tl.from("#e-t1", { y: 40, opacity: 0, duration: 0.45, ease: "expo.out" }, 78.6);
+      tl.from("#e-t2", { y: 30, opacity: 0, duration: 0.45, ease: "expo.out" }, 78.75);
+      tl.from("#e-btn", { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 78.9);
+
+      /* ---------- captions ---------- */
+      (function () {
+        const caps = document.getElementById("caps");
+        const pages = []; let cur = [];
+        WORDS.forEach((w, i) => {
+          cur.push(w);
+          const nx = WORDS[i + 1];
+          const txt = cur.map(x => x[0]).join(" ");
+          if (/[.?]$/.test(w[0]) || /,$/.test(w[0]) && txt.length > 14 || txt.length > 28 || !nx || nx[1] - w[2] > 0.35) { pages.push(cur); cur = []; }
+        });
+        pages.forEach((pg, i) => {
+          const el = document.createElement("div"); el.className = "cpage";
+          el.innerHTML = pg.map(w => { const t = w[0].replace(/[,.]$/, ""); return HOT.has(w[0]) ? `<b>${t}</b>` : t; }).join(" ");
+          caps.appendChild(el);
+          const t0 = pg[0][1], t1 = i + 1 < pages.length ? pages[i + 1][0][1] : Math.min(pg[pg.length - 1][2] + 0.4, 78.15);
+          tl.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, t0);
+          tl.set(el, { opacity: 0 }, t1);
+        });
+      })();
+
+      /* ---------- three.js: incisor cutaway (seek-driven, deterministic) ---------- */
+      (function () {
+        const canvas = document.getElementById("gl");
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(1); renderer.setSize(1080, 900, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+        const scene = new THREE.Scene();
+        const cam = new THREE.PerspectiveCamera(30, 1080 / 900, 0.1, 100); cam.position.set(0, 0, 10.2);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xb9d7e6, 1.15));
+        const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(3, 5, 6); scene.add(key);
+        const rim = new THREE.DirectionalLight(0xdaf3ff, 1.4); rim.position.set(-4, 2, -5); scene.add(rim);
+        const fill = new THREE.DirectionalLight(0xffffff, 0.9); fill.position.set(0, -2, -6); scene.add(fill);
+
+        const S = THREE.MathUtils.smoothstep;
+        function lathe(prof, segs) {
+          const c = new THREE.SplineCurve(prof.map(p => new THREE.Vector2(p[0], p[1])));
+          return new THREE.LatheGeometry(c.getPoints(80).map(p => new THREE.Vector2(Math.max(0.0001, p.x), p.y)), segs);
+        }
+        // incisor: shovel-shaped crown (wide, thin at the edge), conical root
+        function shape(g, widen, thin) {
+          const pos = g.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+            const k = S(y, 0.1, 1.35);
+            x *= 1 + widen * k;
+            z *= THREE.MathUtils.lerp(0.78, thin, k);
+            pos.setXYZ(i, x, y, z);
+          }
+          g.computeVertexNormals(); return g;
+        }
+        const outerG = shape(lathe([[0,-2.35],[0.1,-2.25],[0.2,-1.7],[0.28,-1.0],[0.35,-0.35],[0.4,0.0],[0.46,0.35],[0.5,0.8],[0.5,1.2],[0.44,1.45],[0.25,1.56],[0,1.58]], 96), 0.4, 0.38);
+        const pulpG = shape(lathe([[0,-2.15],[0.03,-2.0],[0.05,-1.2],[0.075,-0.3],[0.1,0.0],[0.15,0.4],[0.13,0.75],[0.07,0.92],[0,0.96]], 48), 0.6, 0.5);
+
+        // outer tooth: translucent so the canal and chamber read through it
+        const on = outerG.attributes.position.count, oc = new Float32Array(on * 3), oy = new Float32Array(on);
+        for (let i = 0; i < on; i++) oy[i] = outerG.attributes.position.getY(i);
+        outerG.setAttribute("color", new THREE.BufferAttribute(oc, 3));
+        const outerM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+        const outer = new THREE.Mesh(outerG, outerM); outer.renderOrder = 2;
+        const dark = new THREE.Color("#8d8170"), white = new THREE.Color("#f6f3ec"), rootC = new THREE.Color("#eadfc8");
+        function paintOuter(w) {
+          const crown = dark.clone().lerp(white, w);
+          for (let i = 0; i < on; i++) { const c = rootC.clone().lerp(crown, S(oy[i], -0.2, 0.25)); oc.set([c.r, c.g, c.b], i * 3); }
+          outerG.attributes.color.needsUpdate = true;
+        }
+
+        // pulp / canal: coloured by state along its height
+        const pn = pulpG.attributes.position.count, pc = new Float32Array(pn * 3), py = new Float32Array(pn);
+        for (let i = 0; i < pn; i++) py[i] = pulpG.attributes.position.getY(i);
+        pulpG.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+        const pulp = new THREE.Mesh(pulpG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 })); pulp.renderOrder = 1;
+        const red = new THREE.Color("#c8374a"), gp = new THREE.Color("#ef8a64"), empty = new THREE.Color("#e9e2d8"), gel = new THREE.Color("#3cc8e8"), perm = new THREE.Color("#f2e9d6");
+        function paintPulp(gpFill, chamber) {   // chamber: {r: red amount, gel, perm}
+          for (let i = 0; i < pn; i++) {
+            const y = py[i]; let c;
+            if (y < 0.02) c = red.clone().lerp(gp, 1 - S(y, gpFill - 0.08, gpFill + 0.08));
+            else c = red.clone().lerp(empty, chamber.cleared).lerp(gel, chamber.gel).lerp(perm, chamber.perm);
+            pc.set([c.r, c.g, c.b], i * 3);
+          }
+          pulpG.attributes.color.needsUpdate = true;
+        }
+        // gel glow
+        const glow = new THREE.PointLight(0x3cc8e8, 0, 3); glow.position.set(0, 0.45, 0);
+
+        // access cavity on the lingual (back) side, then temp / permanent filling
+        const capG = new THREE.SphereGeometry(0.16, 32, 16); capG.scale(1, 1.35, 0.35);
+        const capM = new THREE.MeshStandardMaterial({ color: "#3b2a22", roughness: 0.6 });
+        const cap = new THREE.Mesh(capG, capM); cap.position.set(0, 0.62, -0.3); cap.renderOrder = 3;
+        // external cervical resorption spot
+        const erG = new THREE.SphereGeometry(0.15, 32, 16); erG.scale(1.3, 0.8, 0.6);
+        const erM = new THREE.MeshStandardMaterial({ color: "#e0283c", emissive: "#a0101c", emissiveIntensity: 0.6, transparent: true, opacity: 0 });
+        const er = new THREE.Mesh(erG, erM); er.position.set(0.3, 0.02, -0.18); er.renderOrder = 3;
+
+        const tooth = new THREE.Group(); tooth.add(pulp); tooth.add(outer); tooth.add(cap); tooth.add(er); tooth.add(glow);
+        scene.add(tooth);
+        const seg = (t, a, b) => S(t, a, b);
+        const back = (t) => { t = Math.min(1, Math.max(0, t)); const c = 2.70158; return 1 + c * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2); };
+        const capDark = new THREE.Color("#3b2a22"), capTemp = new THREE.Color("#b9c1c8"), capPerm = new THREE.Color("#f0e6d2");
+
+        function renderAt(t) {
+          const enter = back((t - 5.05) / 0.7);
+          // positions: centred in A/B/D, left in E
+          const toLeft = seg(t, 43.5, 44.2);
+          tooth.position.set(THREE.MathUtils.lerp(0, -2.05, toLeft), -0.05, 0);
+          tooth.scale.setScalar(Math.max(0.001, enter * THREE.MathUtils.lerp(1, 0.92, toLeft)));
+          // rotation: front 3/4 (A) -> back view (B) -> back 3/4 (D, E)
+          const toBack = seg(t, 10.3, 11.3);
+          let ry = THREE.MathUtils.lerp(0.5 * Math.sin(t * 0.55), Math.PI + 0.35 * Math.sin(t * 0.5), toBack);
+          if (t > 34) ry = Math.PI - 0.6 + 0.25 * Math.sin(t * 0.45);
+          tooth.rotation.set(0.08, ry, 0.05 * Math.sin(t * 0.6));
+          // state
+          const gpFill = THREE.MathUtils.lerp(-2.3, 0.05, seg(t, 8.3, 9.9));
+          const cleared = seg(t, 9.4, 10.0);
+          const gelIn = seg(t, 12.1, 12.9) * (1 - seg(t, 46.8, 47.4));
+          const permIn = seg(t, 49.0, 49.6);
+          paintPulp(gpFill, { cleared, gel: gelIn, perm: permIn });
+          glow.intensity = gelIn * 2.2;
+          // crown whitening shows up once the gel has worked (seen in E)
+          paintOuter(seg(t, 13, 18) * 0.15 + seg(t, 43.5, 44.5) * 0.85);
+          // cavity -> temp filling (B) -> removed (E) -> permanent (E)
+          const hole = seg(t, 10.6, 11.0);
+          const temp = seg(t, 13.8, 14.2) * (1 - seg(t, 44.5, 45.0));
+          const lift = seg(t, 44.5, 45.0);
+          cap.scale.setScalar(Math.max(0.001, hole));
+          capM.color.copy(capDark).lerp(capTemp, temp).lerp(capPerm, permIn);
+          cap.position.z = -0.3 - 0.35 * lift * (1 - permIn) * (1 - seg(t, 45.0, 45.4)) - 0.02 * temp;
+          // ECR spot pulse
+          const ecr = seg(t, 36.7, 37.2) * (1 - seg(t, 43.3, 43.6));
+          erM.opacity = ecr * (0.75 + 0.25 * Math.sin(t * 6));
+          erM.emissiveIntensity = 0.5 + 0.4 * Math.sin(t * 6);
+          er.scale.setScalar(1 + 0.12 * Math.sin(t * 6));
+          renderer.render(scene, cam);
+        }
+        const proxy = { v: 4.9 };
+        tl.fromTo(proxy, { v: 4.9 }, { v: 50.4, duration: 45.5, ease: "none", immediateRender: false, onUpdate: () => renderAt(proxy.v) }, 4.9);
+        renderAt(4.9);
+      })();
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
