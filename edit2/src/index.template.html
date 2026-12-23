@@ -94,11 +94,11 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="103.9" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="101.35" data-width="1080" data-height="1920">
 
       <!-- ===== doctor (background replaced with the example's cyan) ===== -->
-      <video id="plate" class="clip" src="assets/plate.mp4" data-start="0" data-duration="101.1" data-media-start="0" data-has-audio="true" data-volume="1" data-track-index="0" playsinline></video>
-      <div id="softlight" class="clip" data-start="0" data-duration="103.9" data-track-index="1"></div>
+      <video id="plate" class="clip" src="assets/plate.mp4" data-start="0" data-duration="98.55" data-media-start="0" data-has-audio="true" data-volume="1" data-track-index="0" playsinline></video>
+      <div id="softlight" class="clip" data-start="0" data-duration="101.35" data-track-index="1"></div>
 
       <!-- ===== INTRO 0–7.5 ===== -->
       <div id="intro-logo" class="abs" data-start="0" data-duration="7.6" data-track-index="2"><img src="assets/img/logo.png" alt="Dr. Smile" /></div>
@@ -172,26 +172,25 @@
       <div class="chip" id="c1" style="top:200px" data-start="89.4" data-duration="4.3" data-track-index="2"><i>●</i>Discoloration</div>
       <div class="chip" id="c2" style="top:360px" data-start="90.9" data-duration="2.8" data-track-index="2"><i>●</i>Gigi kuning</div>
       <div class="chip" id="c3" style="top:520px" data-start="92.0" data-duration="1.7" data-track-index="2"><i>●</i>Gigi bertumpuk</div>
-      <div id="cta-logo" class="abs" data-start="93.6" data-duration="7.6" data-track-index="2"><img src="assets/img/logo.png" alt="" /></div>
-      <div id="cta-name" class="abs" data-start="93.6" data-duration="7.6" data-track-index="2">Dr. Smile · Taman Equine</div>
-      <div class="chk" id="k1" style="top:650px" data-start="95.5" data-duration="5.7" data-track-index="2"><span>✓</span>Konsultasi</div>
-      <div class="chk" id="k2" style="top:740px" data-start="97.0" data-duration="4.2" data-track-index="2"><span>✓</span>Rekomendasi</div>
-      <div class="chk" id="k3" style="top:830px" data-start="99.4" data-duration="1.8" data-track-index="2"><span>✓</span>Rawatan yang sesuai</div>
+      <div id="cta-logo" class="abs" data-start="93.6" data-duration="5.05" data-track-index="2"><img src="assets/img/logo.png" alt="" /></div>
+      <div id="cta-name" class="abs" data-start="93.6" data-duration="5.05" data-track-index="2">Dr. Smile · Taman Equine</div>
+      <div class="chk" id="k1" style="top:650px" data-start="95.5" data-duration="3.15" data-track-index="2"><span>✓</span>Konsultasi</div>
+      <div class="chk" id="k3" style="top:740px" data-start="96.85" data-duration="1.8" data-track-index="2"><span>✓</span>Rawatan yang sesuai</div>
 
       <!-- ===== captions ===== -->
-      <div id="caps" class="abs" data-start="0" data-duration="101.1" data-track-index="3"></div>
+      <div id="caps" class="abs" data-start="0" data-duration="98.55" data-track-index="3"></div>
 
       <!-- ===== end card ===== -->
-      <div id="endcard" class="clip" data-start="100.9" data-duration="3.0" data-track-index="4">
+      <div id="endcard" class="clip" data-start="98.35" data-duration="3.0" data-track-index="4">
         <img class="lg" id="e-lg" src="assets/img/logo.png" alt="" />
         <div class="t1" id="e-t1">Smile <em>with us</em></div>
         <div class="t2" id="e-t2">Klinik Pergigian Dr. Smile · Taman Equine</div>
         <div class="btn" id="e-btn">Tempah temujanji</div>
       </div>
-      <div id="flash" class="clip" data-start="0" data-duration="103.9" data-track-index="5"></div>
+      <div id="flash" class="clip" data-start="0" data-duration="101.35" data-track-index="5"></div>
 
       <!-- ===== audio ===== -->
-      <audio id="music" src="assets/sfx/music.mp3" data-start="0" data-duration="103.9" data-volume="0.5" data-fade-in="0.8" data-fade-out="2.0" data-track-index="6"></audio>
+      <audio id="music" src="assets/sfx/music.mp3" data-start="0" data-duration="101.35" data-volume="0.5" data-fade-in="0.8" data-fade-out="2.0" data-track-index="6"></audio>
       <!--SFX-->
     </div>
 
@@ -207,7 +206,8 @@
       /* ---------- caption position: low while doctor is big ---------- */
       tl.set("#caps", { top: 1440 }, 0);
       tl.set("#caps", { top: 980 }, 7.5);
-      tl.set("#caps", { top: 1000 }, 86.8);
+      tl.set("#caps", { top: 1440 }, 86.7);   // doctor big while the top is empty
+      tl.set("#caps", { top: 1000 }, 89.25);
       const flash = (t, a = 0.6, d = 0.3) => tl.fromTo("#flash", { opacity: a }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, t);
 
       /* ---------- INTRO ---------- */
@@ -268,14 +268,14 @@
       tl.to(["#c1", "#c2", "#c3"], { y: -60, opacity: 0, duration: 0.3, ease: "power2.in", stagger: 0.05 }, 93.3);
       tl.from("#cta-logo", { scale: 0, rotation: -200, duration: 0.7, ease: "back.out(1.7)" }, 93.6);
       tl.from("#cta-name", { y: 40, opacity: 0, duration: 0.45, ease: "expo.out" }, 94.0);
-      [["#k1", 95.5], ["#k2", 97.0], ["#k3", 99.4]].forEach(([id, t]) => tl.from(id, { x: -120, opacity: 0, duration: 0.4, ease: "expo.out" }, t));
+      [["#k1", 95.5], ["#k3", 96.85]].forEach(([id, t]) => tl.from(id, { x: -120, opacity: 0, duration: 0.4, ease: "expo.out" }, t));
 
       /* ---------- end card ---------- */
-      tl.fromTo("#endcard", { clipPath: "circle(0% at 50% 35%)" }, { clipPath: "circle(150% at 50% 35%)", duration: 0.7, ease: "power3.inOut" }, 100.9);
-      tl.from("#e-lg", { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(1.8)" }, 101.1);
-      tl.from("#e-t1", { y: 40, opacity: 0, duration: 0.45, ease: "expo.out" }, 101.35);
-      tl.from("#e-t2", { y: 30, opacity: 0, duration: 0.45, ease: "expo.out" }, 101.5);
-      tl.from("#e-btn", { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 101.65);
+      tl.fromTo("#endcard", { clipPath: "circle(0% at 50% 35%)" }, { clipPath: "circle(150% at 50% 35%)", duration: 0.7, ease: "power3.inOut" }, 98.35);
+      tl.from("#e-lg", { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(1.8)" }, 98.55);
+      tl.from("#e-t1", { y: 40, opacity: 0, duration: 0.45, ease: "expo.out" }, 98.8);
+      tl.from("#e-t2", { y: 30, opacity: 0, duration: 0.45, ease: "expo.out" }, 98.95);
+      tl.from("#e-btn", { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 99.1);
 
       /* ---------- captions: sentence chunks like the example ---------- */
       (function () {
@@ -285,13 +285,13 @@
           cur.push(w);
           const nx = WORDS[i + 1];
           const txt = cur.map(x => x[0]).join(" ");
-          if (/[.,?]$/.test(w[0]) && txt.length > 14 || txt.length > 30 || !nx || nx[1] - w[2] > 0.35) { pages.push(cur); cur = []; }
+          if (/[.?]$/.test(w[0]) || /,$/.test(w[0]) && txt.length > 14 || txt.length > 30 || !nx || nx[1] - w[2] > 0.35) { pages.push(cur); cur = []; }
         });
         pages.forEach((pg, i) => {
           const el = document.createElement("div"); el.className = "cpage";
           el.innerHTML = pg.map(w => { const t = w[0].replace(/[,.]$/, ""); return HOT.has(w[0]) ? `<b>${t}</b>` : t; }).join(" ");
           caps.appendChild(el);
-          const t0 = pg[0][1], t1 = i + 1 < pages.length ? pages[i + 1][0][1] : Math.min(pg[pg.length - 1][2] + 0.4, 100.9);
+          const t0 = pg[0][1], t1 = i + 1 < pages.length ? pages[i + 1][0][1] : Math.min(pg[pg.length - 1][2] + 0.4, 98.35);
           tl.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, t0);
           tl.set(el, { opacity: 0 }, t1);
         });
